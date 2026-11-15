@@ -63,7 +63,7 @@ Commands:
   push        Push Docker image
 
 Build options:
-  --multi            Use docker buildx for arm64/amd64 builds (cache-only unless --push)
+  --multi            Use docker buildx for amd64 builds (cache-only unless --push)
   --push             Push image after build
   --tag TAG          Image tag (default: version from package.json)
   --registry REG     Docker registry (default: docker.io)
@@ -206,7 +206,7 @@ cmd_build() {
 
     if [ "$multi" = true ]; then
         build_args=("docker" "buildx" "${build_args[@]}")
-        build_args+=("--platform" "linux/arm64/v8,linux/amd64")
+        build_args+=("--platform" "linux/amd64")
         # Multi-platform results cannot be loaded by the Docker image exporter.
         if [ "$push_flag" = true ]; then
             build_args+=("--output" "type=registry,push=true")

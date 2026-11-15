@@ -1,27 +1,25 @@
-import { Fragment, Suspense, lazy } from 'react';
+import { Suspense, lazy } from 'react';
 import { TextContextProvider } from '@context/TextContextProvider';
-import { CssBaseline } from '@mui/material';
+import { CssBaseline, CircularProgress, Box, Typography } from '@mui/material';
 
-const DynamicApp = lazy(() => import('@components/App'));
+const App = lazy(() => import('@components/App'));
 
-export default function Home(): React.JSX.Element {
+function LoadingFallback() {
   return (
-    <Fragment>
-      <TextContextProvider>
-        <HomeLayout />
-      </TextContextProvider>
-    </Fragment>
-  )
+    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
+      <CircularProgress size={60} />
+      <Typography variant="h6" sx={{ mt: 2 }}>Loading...</Typography>
+    </Box>
+  );
 }
 
-function HomeLayout(): React.JSX.Element {
-  
+export default function Home() {
   return (
-    <Fragment>
+    <TextContextProvider>
       <CssBaseline />
-      <Suspense fallback={<div style={{ textAlign: 'center' }}>Loading...</div>}>
-            <DynamicApp />
+      <Suspense fallback={<LoadingFallback />}>
+        <App />
       </Suspense>
-    </Fragment>
-  )
+    </TextContextProvider>
+  );
 }
