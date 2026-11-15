@@ -1,0 +1,48 @@
+/**
+ * API Module for Authentication
+ *
+ * The backend mediates the Keycloak OpenID Connect flow and stores the tokens
+ * as HttpOnly cookies. The SPA therefore asks the backend for the authentication
+ * status instead of reading the cookies itself.
+ */
+
+const API_BASE_URL = '/api/v1';
+
+/**
+ * Authentication status of the current session.
+ */
+export interface AuthStatus {
+  keycloakEnabled: boolean;
+  authenticated: boolean;
+}
+
+/**
+ * Get the authentication status from the backend.
+ * GET /api/v1/auth/status → { keycloakEnabled, authenticated }
+ */
+export async function getAuthStatus(): Promise<AuthStatus> {
+  const response = await fetch(`${API_BASE_URL}/auth/status`, {
+    method: 'GET',
+    credentials: 'include',
+  });
+  const data = (await response.json().catch(() => null)) as Partial<AuthStatus> | null;
+  return {
+    keycloakEnabled: Boolean(data?.keycloakEnabled),
+    authenticated: Boolean(data?.authenticated),
+  };
+}
+
+/**
+ * Build the Keycloak login URL for the given (optional) return path.
+ */
+export function getKeycloakLoginUrl(returnTo?: string): string {
+  const loginUrl = `${API_BASE_URL}/auth/keycloak/login`;
+  return returnTo ? `${loginUrl}?returnTo=${encodeURIComponent(returnTo)}` : loginUrl;
+}
+
+/**
+ * Redirect the current browser session to the Keycloak login flow.
+ */
+export function redirectToLogin(returnTo?: string): void {
+  window.location.href = getKeycloakLoginUrl(returnTo);
+}

@@ -13,6 +13,7 @@ import type {
   SimilarRecipesResponse,
   RecipeSearchParams,
 } from './types';
+import { redirectToLogin } from './auth';
 
 // ============================================================================
 // Base API Configuration
@@ -30,6 +31,16 @@ function handleApiError(error: unknown): never {
   }
   console.error('API Error:', error);
   throw new Error('API request failed with unknown error');
+}
+
+/**
+ * Handle unauthorized responses by restarting the login flow.
+ * The backend rejects requests with 401 when the session is missing or expired.
+ */
+function handleUnauthorized(response: Response): void {
+  if (response.status === 401) {
+    redirectToLogin();
+  }
 }
 
 /**
@@ -71,6 +82,7 @@ function validateRecipesResponse(data: unknown): void {
  */
 async function checkResponse<T>(response: Response, validator?: (data: unknown) => void): Promise<T> {
   if (!response.ok) {
+    handleUnauthorized(response);
     const errorText = await response.text().catch(() => 'Unknown error');
     throw new Error(`HTTP ${response.status}: ${errorText}`);
   }
@@ -152,6 +164,7 @@ export async function getRecipeCount(): Promise<number> {
   try {
     const response = await fetch(`${API_BASE_URL}/recipes-count`);
     if (!response.ok) {
+      handleUnauthorized(response);
       const errorText = await response.text().catch(() => 'Unknown error');
       throw new Error(`HTTP ${response.status}: ${errorText}`);
     }
@@ -205,6 +218,7 @@ export async function deleteRecipe(recipeId: string): Promise<void> {
     });
 
     if (!response.ok) {
+      handleUnauthorized(response);
       const errorText = await response.text().catch(() => 'Unknown error');
       throw new Error(`Failed to delete recipe: HTTP ${response.status}: ${errorText}`);
     }

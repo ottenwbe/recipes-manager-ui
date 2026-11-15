@@ -55,7 +55,8 @@ it('navigates to search results when Enter is pressed', async () => {
 
   render(<App />);
 
-  await user.type(screen.getByRole('textbox'), 'tomato');
+  const searchInput = await screen.findByRole('textbox');
+  await user.type(searchInput, 'tomato');
   await user.keyboard('{Enter}');
 
   expect(window.location.hash).toBe('#/recipes?search=tomato');
