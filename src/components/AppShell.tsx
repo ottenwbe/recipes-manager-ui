@@ -155,10 +155,12 @@ function DrawerList(props: { numRecipes: number }) {
                     <ListItemText primary="News" />
                 </ListItemButton>
             </NavLink>
-            <ListItemButton disabled key="Account" selected={selectedItem('#/account')}>
-                <ListItemIcon><AccountCircle style={{ color: '#505050' }} /></ListItemIcon>
-                <ListItemText primary="Account" />
-            </ListItemButton>
+            <NavLink to="/account" style={{ color: '#505050', textDecoration: 'none' }}>
+                <ListItemButton key="Account" selected={selectedItem('#/account')}>
+                    <ListItemIcon><AccountCircle style={{ color: '#505050' }} /></ListItemIcon>
+                    <ListItemText primary="Account" />
+                </ListItemButton>
+            </NavLink>
             <p />
             <Divider variant='middle' />
             <div style={{ textAlign: 'center' }} >
