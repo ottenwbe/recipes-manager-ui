@@ -15,10 +15,14 @@ npm run build        # typecheck (tsc --noEmit) + vite build → dist/
 npm run preview      # serve the production build
 npm run lint         # ESLint flat config (eslint.config.js) — lints JS + TS/TSX (@typescript-eslint) + react-hooks
 npm test             # Jest + jsdom (Babel: preset-env, preset-react automatic, preset-typescript)
+npm run test:coverage  # jest --coverage with floor thresholds (statements 20 / branches 10 / functions 15 / lines 20; current ~22/14/20/22)
+npm run audit        # security gate: fails on moderate+ vulnerabilities (npm audit --audit-level=moderate)
 npm run typecheck    # tsc --noEmit only
 ```
 
-**Verification order:** `npm run lint` → `npm test` → `npm run build`
+**Verification order:** `npm run lint` → `npm run audit` → `npm run test:coverage` → `npm run build`
+
+CI (`node.js.yml`) runs exactly these gates plus **hadolint** on the Dockerfile (`hadolint-action@v3.5.0`, warnings fail, DL3025 ignored) and an amd64 docker-image build on PRs.
 
 ## Project structure
 
@@ -57,7 +61,7 @@ test/
 
 `.github/workflows/`:
 
-- `node.js.yml` — on push to `master`/`feature/**`/`fix/**` and PRs to `master`: `npm ci` → `npm run lint` → `npm run build` → `npm test` on Node 26.x; on PRs also builds the amd64 Docker image (`--skip-validation`, since CI already ran the checks).
+- `node.js.yml` — on push to `master`/`feature/**`/`fix/**` and PRs to `master`: `npm ci` → `npm run lint` → `npm run audit` (moderate+ fails) → `npm run build` → `npm run test:coverage` (floor thresholds) → hadolint Dockerfile lint → on PRs also the amd64 Docker image build (`--skip-validation`).
 - `docker.yml` — manual (`workflow_dispatch`): amd64-only Docker build/push via `scripts/docker.sh`.
 - `release.yml` — on tag push: builds/pushes the tagged amd64 Docker image and creates the GitHub release (changelog via `release-changelog-builder-action`, config `.github/config/release-config.yml`).
 

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Card, CardContent, Container, Typography } from '@mui/material';
+import { Button, Card, CardContent, Container, Typography, Link as MuiLink, Chip, Box } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
 import { getAuthStatus, redirectToLogin } from '../../api/auth';
+import { getMyRecipes, getRecipeCount } from '../../api/recipes';
 import type { AuthStatus } from '../../api/auth';
 
 /**
@@ -13,7 +15,10 @@ import type { AuthStatus } from '../../api/auth';
  */
 export function Account() {
   const [status, setStatus] = useState<AuthStatus | null>(null);
+  const [totalRecipeCount, setTotalRecipeCount] = useState<number | null>(null);
+  const [myRecipeCount, setMyRecipeCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
+  const [recipeLoading, setRecipeLoading] = useState(false);
 
   const fetchAuthStatus = useCallback(async () => {
     try {
@@ -27,9 +32,34 @@ export function Account() {
     }
   }, []);
 
+  const fetchRecipeCounts = useCallback(async () => {
+    if (!status?.authenticated) return;
+    
+    try {
+      setRecipeLoading(true);
+      // Get total recipe count
+      const totalCount = await getRecipeCount();
+      setTotalRecipeCount(totalCount);
+      
+      // Get my recipes count
+      const myRecipes = await getMyRecipes();
+      setMyRecipeCount(myRecipes.length);
+    } catch (error) {
+      console.error('Failed to fetch recipe counts:', error);
+    } finally {
+      setRecipeLoading(false);
+    }
+  }, [status?.authenticated]);
+
   useEffect(() => {
     fetchAuthStatus();
   }, [fetchAuthStatus]);
+
+  useEffect(() => {
+    if (status?.authenticated) {
+      fetchRecipeCounts();
+    }
+  }, [status?.authenticated, fetchRecipeCounts]);
 
   return (
     <Container maxWidth="sm" sx={{ paddingTop: '2rem' }}>
@@ -48,9 +78,45 @@ export function Account() {
               <Typography>
                 Account status: {status?.authenticated ? 'Authenticated' : 'Not authenticated'}
               </Typography>
+              
+              {status?.authenticated && (
+                <Box sx={{ mt: 2 }}>
+                  <Typography variant="subtitle1" gutterBottom>
+                    Recipe Statistics
+                  </Typography>
+                  {recipeLoading ? (
+                    <Typography>Loading recipe counts...</Typography>
+                  ) : (
+                    <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+                      {totalRecipeCount !== null && (
+                        <Chip label={`Total Recipes: ${totalRecipeCount}`} variant="outlined" />
+                      )}
+                      {myRecipeCount !== null && (
+                        <Chip label={`My Recipes: ${myRecipeCount}`} color="primary" variant="outlined" />
+                      )}
+                    </Box>
+                  )}
+                </Box>
+              )}
+              
               {!status?.authenticated && status?.keycloakEnabled ? (
-                <Button onClick={() => redirectToLogin()}>Log In</Button>
+                <Button onClick={() => redirectToLogin()} sx={{ mt: 2 }}>Log In</Button>
               ) : null}
+              
+              {status?.authenticated && (
+                <>
+                  <Typography variant="body2" sx={{ mt: 2 }}>
+                    <MuiLink component={RouterLink} to="/account/sources" underline="hover">
+                      Manage your connected recipe sources
+                    </MuiLink>
+                  </Typography>
+                  <Typography variant="body2" sx={{ mt: 1 }}>
+                    <MuiLink component={RouterLink} to="/my-recipes" underline="hover">
+                      View your recipes
+                    </MuiLink>
+                  </Typography>
+                </>
+              )}
             </>
           )}
         </CardContent>

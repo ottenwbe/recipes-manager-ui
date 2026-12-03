@@ -12,8 +12,23 @@ import type {
   RecipesResponse,
   SimilarRecipesResponse,
   RecipeSearchParams,
+  AccID,
 } from './types';
 import type { Recipe } from '../common/types';
+
+/**
+ * Fetch with credentials for authenticated requests.
+ * This ensures cookies (JWT tokens) are sent with the request.
+ */
+async function authenticatedFetch(
+  input: RequestInfo | URL,
+  init?: RequestInit
+): Promise<Response> {
+  return fetch(input, {
+    ...init,
+    credentials: 'include',
+  });
+}
 
 // ============================================================================
 // Base API Configuration
@@ -89,10 +104,30 @@ async function checkResponse<T>(response: Response, validator?: (data: unknown) 
 /**
  * Get all recipe IDs.
  * GET /api/v1/recipes → { recipes: string[] }
+ * Note: Public endpoint - returns all recipes regardless of ownership
  */
 export async function getAllRecipes(): Promise<string[]> {
   try {
     const response = await fetch(`${API_BASE_URL}/recipes`);
+    const data = await checkResponse<RecipesResponse>(response, validateRecipesResponse);
+    return data.recipes;
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+/**
+ * Get recipe IDs owned by the authenticated user.
+ * GET /api/v1/recipes/me → { recipes: string[] }
+ * Requires authentication - only returns recipes belonging to the current user
+ */
+export async function getMyRecipes(): Promise<string[]> {
+  try {
+    const response = await authenticatedFetch(`${API_BASE_URL}/recipes/me`);
+    if (response.status === 401 || response.status === 403) {
+      // Not authenticated or not authorized
+      return [];
+    }
     const data = await checkResponse<RecipesResponse>(response, validateRecipesResponse);
     return data.recipes;
   } catch (error) {
@@ -198,10 +233,11 @@ export async function getRandomRecipe(): Promise<ApiRecipe> {
 /**
  * Delete a recipe by ID.
  * DELETE /api/v1/recipes/:id → 200 on success
+ * Requires authentication - only owner can delete their recipe
  */
 export async function deleteRecipe(recipeId: string): Promise<void> {
   try {
-    const response = await fetch(`${API_BASE_URL}/recipes/${recipeId}`, {
+    const response = await authenticatedFetch(`${API_BASE_URL}/recipes/${recipeId}`, {
       method: 'DELETE',
     });
 
@@ -216,12 +252,21 @@ export async function deleteRecipe(recipeId: string): Promise<void> {
 
 /**
  * Create a new recipe.
- * POST /api/v1/recipes → 200 on success
+ * POST /api/v1/recipes → 200 on success with {id: string, accId: string}
+ * Requires authentication - recipe will be owned by the authenticated user
  */
-export async function createRecipe(recipe: Recipe): Promise<void> {
+export interface CreateRecipeResponse {
+  id: string;
+  accId: string;
+}
+
+export async function createRecipe(recipe: Recipe): Promise<CreateRecipeResponse> {
   try {
-    const response = await fetch(`${API_BASE_URL}/recipes`, {
+    const response = await authenticatedFetch(`${API_BASE_URL}/recipes`, {
       method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
       body: JSON.stringify(recipe),
     });
 
@@ -229,6 +274,8 @@ export async function createRecipe(recipe: Recipe): Promise<void> {
       const errorText = await response.text().catch(() => 'Unknown error');
       throw new Error(`Failed to create recipe: HTTP ${response.status}: ${errorText}`);
     }
+    
+    return await response.json() as CreateRecipeResponse;
   } catch (error) {
     return handleApiError(error);
   }
@@ -237,11 +284,15 @@ export async function createRecipe(recipe: Recipe): Promise<void> {
 /**
  * Update an existing recipe.
  * PUT /api/v1/recipes/:id → 200 on success
+ * Requires authentication - only owner can update their recipe
  */
 export async function updateRecipe(recipeId: string, recipe: Recipe): Promise<void> {
   try {
-    const response = await fetch(`${API_BASE_URL}/recipes/${recipeId}`, {
+    const response = await authenticatedFetch(`${API_BASE_URL}/recipes/${recipeId}`, {
       method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
       body: JSON.stringify(recipe),
     });
 
@@ -251,6 +302,56 @@ export async function updateRecipe(recipeId: string, recipe: Recipe): Promise<vo
     }
   } catch (error) {
     return handleApiError(error);
+  }
+}
+
+/**
+ * Get recipes by owner ID.
+ * GET /api/v1/recipes?accId={ownerId} → { recipes: string[] }
+ * Note: This endpoint may not exist in the backend yet - using search for now
+ */
+export async function getRecipesByOwner(ownerId: string): Promise<string[]> {
+  try {
+    // Try the dedicated endpoint first
+    const response = await fetch(`${API_BASE_URL}/recipes?accId=${encodeURIComponent(ownerId)}`);
+    if (response.ok) {
+      const data = await checkResponse<RecipesResponse>(response, validateRecipesResponse);
+      return data.recipes;
+    }
+    // Fallback: this might not work if backend doesn't support filtering by accId
+    return [];
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+/**
+ * Check if a specific user is the owner of a recipe.
+ * This compares the recipe's accId with the provided user's account ID.
+ * 
+ * @param recipeId - The ID of the recipe to check
+ * @param userId - The account ID of the user to check against
+ * @returns Promise<boolean> - True if the user owns the recipe
+ */
+export async function isRecipeOwner(recipeId: string, userId: AccID | null): Promise<boolean> {
+  try {
+    const recipe = await getRecipeById(recipeId);
+    
+    // If no userId provided (not authenticated), return false
+    if (!userId) {
+      return false;
+    }
+    
+    // If recipe has no owner (old recipes), return false
+    if (!recipe.accId) {
+      return false;
+    }
+    
+    // Compare the recipe's owner with the user's account ID
+    return recipe.accId === userId;
+  } catch (error) {
+    console.error('Failed to check recipe ownership:', error);
+    return false;
   }
 }
 

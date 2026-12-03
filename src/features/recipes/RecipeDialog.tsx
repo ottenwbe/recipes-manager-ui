@@ -6,9 +6,11 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import FormControl from '@mui/material/FormControl';
-import React, { Component } from 'react';
+import Alert from '@mui/material/Alert';
+import { useState, useEffect } from 'react';
 import { RecipeEdit } from './RecipeEdit';
 import { updateRecipe } from '../../api/recipes';
+import { useAuth } from '../../context/AuthContext';
 import type { Recipe } from '../../common/types';
 
 
@@ -18,60 +20,106 @@ interface RecipeDialogProps {
     onClose: () => void;
 }
 
-interface RecipeDialogState {
-    loading: boolean;
-    recipe: Recipe;
-}
+export function RecipeDialog(props: RecipeDialogProps) {
+    const { isAuthenticated, isKeycloakEnabled, userId } = useAuth();
+    const [loading, setLoading] = useState(false);
+    const [recipe, setRecipe] = useState<Recipe>(JSON.parse(JSON.stringify(props.recipe)));
+    const [showAuthError, setShowAuthError] = useState(false);
 
-export class RecipeDialog extends Component<RecipeDialogProps, RecipeDialogState> {
+    // Update recipe when props change
+    useEffect(() => {
+        setRecipe(JSON.parse(JSON.stringify(props.recipe)));
+        setShowAuthError(false);
+    }, [props.recipe, props.open]);
 
-    state: RecipeDialogState;
+    // Determine if user can edit this recipe
+    // Same logic as RecipeMenu (per design doc Option D)
+    const canEdit = (() => {
+        // Dev mode: allow all actions
+        if (!isKeycloakEnabled()) {
+            return true;
+        }
+        
+        // Not authenticated: no edit
+        if (!isAuthenticated()) {
+            return false;
+        }
+        
+        // Authenticated but no userId available (backend doesn't expose /auth/me)
+        // OR no recipe owner info: fall back to authenticated check
+        // Backend will enforce actual ownership via JWT claims
+        if (!userId || !props.recipe.accId) {
+            return true;
+        }
+        
+        // Both userId and recipe owner available: check if they match
+        return userId === props.recipe.accId;
+    })();
 
-    constructor(props: RecipeDialogProps) {
-        super(props);
-        this.state = {
-            loading: false,
-            recipe: JSON.parse(JSON.stringify(props.recipe)) //copy of original recipe
-        };
+    // Check auth when dialog opens and show error if user can't edit
+    useEffect(() => {
+        if (props.open && !canEdit) {
+            setShowAuthError(true);
+        }
+    }, [props.open, canEdit]);
+
+    const handleChangedRecipe = (changedRecipe: Recipe): void => {
+        setRecipe(changedRecipe);
     }
 
-    setRecipe = (recipe: Recipe): void => {
-        this.setState({ recipe: recipe });
+    const submitRecipe = (): void => {
+        if (!canEdit) {
+            setShowAuthError(true);
+            return;
+        }
+        
+        setLoading(true);
+        updateRecipe(String(recipe.id), recipe)
+            .then(() => props.onClose())
+            .catch((err) => {
+                console.error('Failed to update recipe:', err);
+                setLoading(false);
+            });
     }
 
-    handleChangedRecipe = (changedRecipe: Recipe): void => {
-        this.setRecipe(changedRecipe);
+    const handleClose = () => {
+        setShowAuthError(false);
+        props.onClose();
     }
 
-    submitRecipe = (): void => {
-        this.setState({ loading: true })
-        updateRecipe(String(this.state.recipe.id), this.state.recipe)
-            .then(() => this.props.onClose())
-            .finally(() => this.setState({ loading: false }));
-    }
-
-    render(): React.JSX.Element {
-        return (
-            <FormControl>
-                <Dialog open={this.props.open} onClose={this.props.onClose} aria-labelledby="form-dialog-title">
-                    <DialogTitle id="recpie-form-dialog-title">Edit Recipe</DialogTitle>
-                    <DialogContent>
-                        <DialogContentText>
-                            To edit the recipe, change the content and then submit the changes.
+    return (
+        <FormControl>
+            <Dialog open={props.open} onClose={handleClose} aria-labelledby="form-dialog-title">
+                <DialogTitle id="recipe-form-dialog-title">Edit Recipe</DialogTitle>
+                <DialogContent>
+                    {showAuthError && (
+                        <Alert severity="error" style={{ marginBottom: '16px' }}>
+                            You must be the owner of this recipe to edit it.
+                        </Alert>
+                    )}
+                    <DialogContentText>
+                        To edit the recipe, change the content and then submit the changes.
                     </DialogContentText>
-                        <RecipeEdit disabled={this.state.loading} recipe={this.state.recipe} onChange={this.handleChangedRecipe} />
-                    </DialogContent>
-                    <DialogActions>
-                        <Button disabled={this.state.loading} onClick={this.props.onClose} color="primary">
-                            Cancel
+                    <RecipeEdit 
+                        disabled={loading || !canEdit} 
+                        recipe={recipe} 
+                        onChange={handleChangedRecipe} 
+                    />
+                </DialogContent>
+                <DialogActions>
+                    <Button disabled={loading} onClick={handleClose} color="primary">
+                        Cancel
                     </Button>
-                        {this.state.loading && <CircularProgress size={25} />}
-                        <Button disabled={this.state.loading} onClick={this.submitRecipe} color="primary">
-                            Submit
+                    {loading && <CircularProgress size={25} />}
+                    <Button 
+                        disabled={loading || !canEdit} 
+                        onClick={submitRecipe} 
+                        color="primary"
+                    >
+                        Submit
                     </Button>
-                    </DialogActions>
-                </Dialog>
-            </FormControl>
-        );
-    }
+                </DialogActions>
+            </Dialog>
+        </FormControl>
+    );
 }

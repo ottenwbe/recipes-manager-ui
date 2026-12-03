@@ -10,9 +10,9 @@ RUN addgroup -g 1001 -S nodejs && \
 
 WORKDIR /app
 
-# Install dependencies first for better caching
+# Install dependencies first for better caching (lockfile-reproducible, same as CI)
 COPY package*.json ./
-RUN npm install --quiet --no-audit --no-fund --legacy-peer-deps
+RUN npm ci --quiet --no-audit --no-fund
 
 # Copy source files
 COPY . .
@@ -21,7 +21,7 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Serve with Nginx
-FROM docker.io/nginx:1.31-alpine
+FROM docker.io/nginx:1.31.10-alpine
 
 # Re-declare ARG for this stage
 ARG APP_VERSION="unknown"

@@ -35,8 +35,18 @@ jobs:
     # build and test app
     - run: npm ci
     - run: npm run lint
+    # security gate: fail on moderate+ vulnerabilities (currently 0)
+    - run: npm run audit
     - run: npm run build --if-present
-    - run: npm test
+    - run: npm run test:coverage
+
+    # Dockerfile lint gate (warnings fail; DL3025 ignored: HEALTHCHECK uses shell form on purpose)
+    - name: Hadolint Dockerfile
+      uses: hadolint/hadolint-action@v3.5.0
+      with:
+        dockerfile: Dockerfile
+        failure-threshold: warning
+        ignore: DL3025
 
     # build test docker image (only on pull requests to save resources)
     # amd64-only, native builder — no QEMU/buildx needed

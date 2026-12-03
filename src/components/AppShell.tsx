@@ -3,6 +3,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import HomeIcon from '@mui/icons-material/Home';
 import LocalDiningIcon from '@mui/icons-material/LocalDining';
 import MenuIcon from '@mui/icons-material/Menu';
+import RestaurantMenuIcon from '@mui/icons-material/RestaurantMenu';
 import SearchIcon from '@mui/icons-material/Search';
 import StorageIcon from '@mui/icons-material/Storage';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
@@ -33,6 +34,10 @@ import { styled } from '@mui/material/styles';
 import { Footer } from '../common/components/Footer';
 import { getRecipeCount } from '../api/recipes';
 import { RecipeCountContext } from '../context/RecipeCountContext';
+import { ErrorNotificationProvider } from '../components/ErrorNotification';
+import { ApiErrorBoundary } from '../components/ApiErrorBoundary';
+import { AuthButton } from '../components/AuthButton';
+import { AuthStatusIndicator } from '../components/AuthStatusIndicator';
 
 const drawerWidth = 240;
 
@@ -119,14 +124,22 @@ function DrawerList(props: { numRecipes: number }) {
 
     return (
         <List>
-            <NavLink to="/recipes" style={{ color: '#505050', textDecoration: 'none' }}>
-                <ListItemButton key="My Recipes" selected={selectedItem('#/recipes')}>
+            <NavLink to="/my-recipes" style={{ color: '#505050', textDecoration: 'none' }}>
+                <ListItemButton key="My Recipes" selected={selectedItem('#/my-recipes')}>
                     <ListItemIcon>
                         <LocalDiningIcon style={{ color: '#505050' }} />
                     </ListItemIcon>
                     <Badge badgeContent={props.numRecipes} color="secondary">
                         <ListItemText primary="My Recipes      " />
                     </Badge>
+                </ListItemButton>
+            </NavLink>
+            <NavLink to="/recipes" style={{ color: '#505050', textDecoration: 'none' }}>
+                <ListItemButton key="All Recipes" selected={selectedItem('#/recipes')}>
+                    <ListItemIcon>
+                        <RestaurantMenuIcon style={{ color: '#505050' }} />
+                    </ListItemIcon>
+                    <ListItemText primary="All Recipes" />
                 </ListItemButton>
             </NavLink>
             <NavLink to="/rand" style={{ color: '#505050', textDecoration: 'none' }}>
@@ -142,10 +155,10 @@ function DrawerList(props: { numRecipes: number }) {
                 </ListItemButton>
             </NavLink>
             <Divider />
-            <NavLink to="/src" style={{ color: '#505050', textDecoration: 'none' }}>
-                <ListItemButton key="Sources" selected={selectedItem('#/sources')}>
+            <NavLink to="/account/sources" style={{ color: '#505050', textDecoration: 'none' }}>
+                <ListItemButton key="MySources" selected={selectedItem('#/account/sources')}>
                     <ListItemIcon><StorageIcon style={{ color: '#505050' }} /></ListItemIcon>
-                    <ListItemText primary="Recipe Sources" />
+                    <ListItemText primary="My Recipe Sources" />
                 </ListItemButton>
             </NavLink>
             <Divider />
@@ -204,6 +217,8 @@ function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
                         </IconButton>}
                         <img src={logo} alt="Recipes Manager Logo" style={{ height: '32px', marginRight: '16px' }} />
                         <div style={{ flexGrow: 1, }} />
+                        <AuthStatusIndicator showChip={true} />
+                        <AuthButton />
                         <OutlinedInput
                             fullWidth
                             id="search-input"
@@ -277,16 +292,20 @@ export function AppShell({ children }: AppShellProps) {
 
     return (
         <ThemeProvider theme={theme}>
-            <RecipeCountContext.Provider value={{ count: numRecipes, refresh: fetchRecipeCount }}>
-                <AppDrawer open={menuOpen} numRecipes={numRecipes} onClose={handleDrawerClose} />
-                <AppHeader open={menuOpen} onDrawerOpen={handleDrawerOpen} />
-                <Container maxWidth="xl">
-                    <Main open={menuOpen}>
-                        {children}
-                    </Main>
-                    <Footer />
-                </Container>
-            </RecipeCountContext.Provider>
+            <ErrorNotificationProvider>
+                <RecipeCountContext.Provider value={{ count: numRecipes, refresh: fetchRecipeCount }}>
+                    <AppDrawer open={menuOpen} numRecipes={numRecipes} onClose={handleDrawerClose} />
+                    <AppHeader open={menuOpen} onDrawerOpen={handleDrawerOpen} />
+                    <Container maxWidth="xl">
+                        <Main open={menuOpen}>
+                            <ApiErrorBoundary>
+                                {children}
+                            </ApiErrorBoundary>
+                        </Main>
+                        <Footer />
+                    </Container>
+                </RecipeCountContext.Provider>
+            </ErrorNotificationProvider>
         </ThemeProvider>
     );
 }
