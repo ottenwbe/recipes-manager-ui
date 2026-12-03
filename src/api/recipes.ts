@@ -12,6 +12,7 @@ import type {
   RecipesResponse,
   SimilarRecipesResponse,
   RecipeSearchParams,
+  AccID,
 } from './types';
 import type { Recipe } from '../common/types';
 
@@ -325,19 +326,29 @@ export async function getRecipesByOwner(ownerId: string): Promise<string[]> {
 }
 
 /**
- * Check if the current user is the owner of a recipe.
- * This compares the recipe's accId with the current user's account.
- * Note: Currently we don't have a way to get the current user's account ID from the backend,
- * so this is a placeholder that checks if we're in dev mode or authenticated.
+ * Check if a specific user is the owner of a recipe.
+ * This compares the recipe's accId with the provided user's account ID.
+ * 
+ * @param recipeId - The ID of the recipe to check
+ * @param userId - The account ID of the user to check against
+ * @returns Promise<boolean> - True if the user owns the recipe
  */
-export async function isRecipeOwner(recipeId: string): Promise<boolean> {
+export async function isRecipeOwner(recipeId: string, userId: AccID | null): Promise<boolean> {
   try {
     const recipe = await getRecipeById(recipeId);
-    // For now, in dev mode we assume ownership
-    // In production, we would need to compare recipe.accId with current user's account ID
-    // But the backend doesn't currently expose the current user's account ID
-    // So we'll just return true if the recipe has an accId (meaning it's owned)
-    return recipe.accId !== undefined && recipe.accId !== null;
+    
+    // If no userId provided (not authenticated), return false
+    if (!userId) {
+      return false;
+    }
+    
+    // If recipe has no owner (old recipes), return false
+    if (!recipe.accId) {
+      return false;
+    }
+    
+    // Compare the recipe's owner with the user's account ID
+    return recipe.accId === userId;
   } catch (error) {
     console.error('Failed to check recipe ownership:', error);
     return false;

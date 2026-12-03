@@ -3,13 +3,7 @@ import {
   Box,
   Typography,
   Paper,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemSecondaryAction,
   Button,
-  IconButton,
-  Chip,
   CircularProgress,
   Alert,
   Dialog,
@@ -17,37 +11,41 @@ import {
   DialogContent,
   DialogActions,
 } from '@mui/material';
-import { Sync as SyncIcon, Delete as DeleteIcon, Add as AddIcon } from '@mui/icons-material';
+import { Add as AddIcon } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import {
   getAccountSources,
-  getAvailableSources,
-  connectSource,
-  syncSource,
-  disconnectSource,
+  deleteAccountSource,
+  syncAccountSource,
+  connectAccountSource,
+  createAccountSource,
 } from '../api/sources';
-import type { RecipeSource } from '../common/types';
+import { SourceCard } from '../features/sources/SourceCard';
+import { ConnectSourceDialog } from '../features/sources/ConnectSourceDialog';
+import type { AccountSource, SourceType } from '../api/types';
 
 /**
  * AccountSourcesPage - Manage account-specific recipe sources
  * 
  * This page allows users to:
- * - View their connected sources with AccID
+ * - View their connected sources with Account ID (AccID)
  * - Connect new sources via OAuth
  * - Sync existing sources
  * - Disconnect sources
  */
 export function AccountSourcesPage() {
   const { isAuthenticated, isKeycloakEnabled } = useAuth();
-  const [sources, setSources] = useState<Record<string, RecipeSource>>({});
-  const [availableSources, setAvailableSources] = useState<Record<string, RecipeSource>>({});
+  const [sources, setSources] = useState<AccountSource[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [syncing, setSyncing] = useState<string | null>(null);
-  const [connecting, setConnecting] = useState<string | null>(null);
-  const [disconnecting, setDisconnecting] = useState<string | null>(null);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [selectedSourceId, setSelectedSourceId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  
+  // Dialog state for connecting new sources
+  const [connectDialogOpen, setConnectDialogOpen] = useState(false);
+  
+  // Dialog state for delete confirmation
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [sourceToDelete, setSourceToDelete] = useState<string | null>(null);
 
   const fetchSources = useCallback(async () => {
     if (!isAuthenticated()) {
@@ -58,13 +56,9 @@ export function AccountSourcesPage() {
       setLoading(true);
       setError(null);
       
-      // Fetch connected sources
+      // Fetch connected sources using new API
       const connected = await getAccountSources();
       setSources(connected);
-      
-      // Fetch available source types
-      const available = await getAvailableSources();
-      setAvailableSources(available);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load sources');
     } finally {
@@ -78,54 +72,64 @@ export function AccountSourcesPage() {
 
   const handleSync = async (sourceId: string) => {
     try {
-      setSyncing(sourceId);
-      await syncSource(sourceId);
+      await syncAccountSource(sourceId);
       // Refresh after sync
       await fetchSources();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to sync source');
-    } finally {
-      setSyncing(null);
     }
   };
 
-  const handleConnect = async (sourceId: string) => {
-    try {
-      setConnecting(sourceId);
-      // Get the OAuth URL and redirect to it
-      const oauthUrl = await connectSource(sourceId, window.location.origin + '/oauth-callback');
-      window.location.href = oauthUrl;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to initiate connection');
-    } finally {
-      setConnecting(null);
-    }
+  const handleDeleteClick = (sourceId: string) => {
+    setSourceToDelete(sourceId);
+    setDeleteDialogOpen(true);
   };
 
-  const handleDisconnectClick = (sourceId: string) => {
-    setSelectedSourceId(sourceId);
-    setDialogOpen(true);
-  };
-
-  const handleDisconnectConfirm = async () => {
-    if (!selectedSourceId) return;
+  const handleDeleteConfirm = async () => {
+    if (!sourceToDelete) return;
 
     try {
-      setDisconnecting(selectedSourceId);
-      setDialogOpen(false);
-      await disconnectSource(selectedSourceId);
+      setDeletingId(sourceToDelete);
+      setDeleteDialogOpen(false);
+      await deleteAccountSource(sourceToDelete);
       await fetchSources();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to disconnect source');
     } finally {
-      setDisconnecting(null);
-      setSelectedSourceId(null);
+      setDeletingId(null);
+      setSourceToDelete(null);
     }
   };
 
-  const handleDisconnectCancel = () => {
-    setDialogOpen(false);
-    setSelectedSourceId(null);
+  const handleDeleteCancel = () => {
+    setDeleteDialogOpen(false);
+    setSourceToDelete(null);
+  };
+
+  const handleConnectNewSource = async (type: SourceType, name: string) => {
+    try {
+      // Create the source first
+      const newSource = await createAccountSource({
+        sourceId: '', // Will be generated by backend
+        type,
+        name,
+      });
+      
+      // Then initiate OAuth connection
+      const oauthUrl = await connectAccountSource(newSource.id, window.location.origin + '/oauth-callback');
+      window.location.href = oauthUrl;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create source');
+    }
+  };
+
+  const handleConnectExistingSource = async (sourceId: string) => {
+    try {
+      const oauthUrl = await connectAccountSource(sourceId, window.location.origin + '/oauth-callback');
+      window.location.href = oauthUrl;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to initiate connection');
+    }
   };
 
   // In dev mode, show a helpful message
@@ -152,9 +156,18 @@ export function AccountSourcesPage() {
 
   return (
     <Box sx={{ padding: 2 }}>
-      <Typography variant="h4" component="h1" gutterBottom>
-        My Recipe Sources
-      </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        <Typography variant="h4" component="h1">
+          My Recipe Sources
+        </Typography>
+        <Button
+          variant="contained"
+          startIcon={<AddIcon />}
+          onClick={() => setConnectDialogOpen(true)}
+        >
+          Connect Source
+        </Button>
+      </Box>
 
       {error && (
         <Alert severity="error" onClose={() => setError(null)} sx={{ mb: 2 }}>
@@ -168,105 +181,54 @@ export function AccountSourcesPage() {
         </Box>
       ) : (
         <>
-          {/* Connected Sources */}
-          <Paper elevation={2} sx={{ mb: 3 }}>
-            <Box sx={{ padding: 2 }}>
-              <Typography variant="h6" component="h2" gutterBottom>
-                Connected Sources ({Object.keys(sources).length})
+          {/* Connected Sources Grid */}
+          <Paper elevation={2} sx={{ mb: 3, p: 2 }}>
+            <Typography variant="h6" component="h2" gutterBottom>
+              Connected Sources ({sources.length})
+            </Typography>
+            
+            {sources.length === 0 ? (
+              <Typography variant="body2" color="text.secondary">
+                No sources connected yet. Connect a source to start importing recipes.
               </Typography>
-              
-              {Object.keys(sources).length === 0 ? (
-                <Typography variant="body2" color="text.secondary">
-                  No sources connected yet. Connect a source to start importing recipes.
-                </Typography>
-              ) : (
-                <List dense>
-                  {Object.entries(sources).map(([id, source]) => (
-                    <ListItem key={id} divider>
-                      <ListItemText
-                        primary={source.name}
-                        secondary={
-                          <>
-                            <Chip
-                              label={source.connected ? 'Connected' : 'Disconnected'}
-                              color={source.connected ? 'success' : 'default'}
-                              size="small"
-                              sx={{ mr: 1 }}
-                            />
-                            {source.accId && (
-                              <Chip
-                                label={`AccID: ${source.accId}`}
-                                size="small"
-                                variant="outlined"
-                              />
-                            )}
-                          </>
-                        }
-                      />
-                      <ListItemSecondaryAction>
-                        <IconButton
-                          edge="end"
-                          onClick={() => handleSync(id)}
-                          disabled={syncing === id}
-                          title="Sync recipes"
-                        >
-                          {syncing === id ? <CircularProgress size={20} /> : <SyncIcon />}
-                        </IconButton>
-                        <IconButton
-                          edge="end"
-                          onClick={() => handleDisconnectClick(id)}
-                          disabled={disconnecting === id}
-                          title="Disconnect"
-                          color="error"
-                        >
-                          {disconnecting === id ? <CircularProgress size={20} /> : <DeleteIcon />}
-                        </IconButton>
-                      </ListItemSecondaryAction>
-                    </ListItem>
-                  ))}
-                </List>
-              )}
-            </Box>
+            ) : (
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 2 }}>
+                {sources.map((source) => (
+                  <SourceCard
+                    key={source.id}
+                    source={source}
+                    onSync={handleSync}
+                    onDelete={handleDeleteClick}
+                    onConnect={handleConnectExistingSource}
+                    showAccId={true}
+                  />
+                ))}
+              </Box>
+            )}
           </Paper>
 
-          {/* Available Sources */}
-          <Paper elevation={2}>
-            <Box sx={{ padding: 2 }}>
-              <Typography variant="h6" component="h2" gutterBottom>
-                Available Source Types ({Object.keys(availableSources).length})
-              </Typography>
-              
-              {Object.keys(availableSources).length === 0 ? (
-                <Typography variant="body2" color="text.secondary">
-                  No additional source types available.
-                </Typography>
-              ) : (
-                <List dense>
-                  {Object.entries(availableSources).map(([id, source]) => (
-                    <ListItem key={id} divider>
-                      <ListItemText primary={source.name} />
-                      <ListItemSecondaryAction>
-                        <Button
-                          variant="outlined"
-                          startIcon={<AddIcon />}
-                          onClick={() => handleConnect(id)}
-                          disabled={connecting === id || sources[id] !== undefined}
-                          size="small"
-                        >
-                          {connecting === id ? <CircularProgress size={20} /> : 'Connect'}
-                        </Button>
-                      </ListItemSecondaryAction>
-                    </ListItem>
-                  ))}
-                </List>
-              )}
-            </Box>
+          {/* Help Section */}
+          <Paper elevation={2} sx={{ p: 2 }}>
+            <Typography variant="h6" component="h2" gutterBottom>
+              About Sources
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Connect external sources like Google Drive or Dropbox to import and export your recipes.
+              Each source is associated with your account and can be managed independently.
+            </Typography>
           </Paper>
         </>
       )}
 
-      {/* Disconnect Confirmation Dialog */}
-      <Dialog open={dialogOpen} onClose={handleDisconnectCancel}>
+      {/* Connect Source Dialog */}
+      <ConnectSourceDialog
+        open={connectDialogOpen}
+        onClose={() => setConnectDialogOpen(false)}
+        onConnect={handleConnectNewSource}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={deleteDialogOpen} onClose={handleDeleteCancel}>
         <DialogTitle>Disconnect Source</DialogTitle>
         <DialogContent>
           <Typography>
@@ -275,16 +237,16 @@ export function AccountSourcesPage() {
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleDisconnectCancel} disabled={disconnecting !== null}>
+          <Button onClick={handleDeleteCancel} disabled={deletingId !== null}>
             Cancel
           </Button>
           <Button
-            onClick={handleDisconnectConfirm}
+            onClick={handleDeleteConfirm}
             color="error"
-            disabled={disconnecting !== null}
+            disabled={deletingId !== null}
             variant="contained"
           >
-            Disconnect
+            {deletingId ? 'Disconnecting...' : 'Disconnect'}
           </Button>
         </DialogActions>
       </Dialog>

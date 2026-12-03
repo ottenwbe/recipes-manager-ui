@@ -3,7 +3,31 @@ import { getAccountSources } from '../../api/sources';
 import { Source } from './Source';
 import { PageHeader } from './PageHeader';
 import { useAuth } from '../../context/AuthContext';
+import type { AccountSource } from '../../api/types';
 import type { RecipeSource } from '../types';
+
+/**
+ * Convert AccountSource to RecipeSource for backward compatibility
+ */
+function convertToRecipeSource(accountSource: AccountSource): RecipeSource {
+  return {
+    id: accountSource.id,
+    name: accountSource.name,
+    connected: accountSource.syncStatus === 'synced',
+    accId: accountSource.accountId,
+  };
+}
+
+/**
+ * Convert AccountSource[] to Record<string, RecipeSource> for backward compatibility
+ */
+function convertSources(sources: AccountSource[]): Record<string, RecipeSource> {
+  const result: Record<string, RecipeSource> = {};
+  sources.forEach(source => {
+    result[source.id] = convertToRecipeSource(source);
+  });
+  return result;
+}
 
 export function Sources(): React.JSX.Element {
     const { isKeycloakEnabled } = useAuth();
@@ -17,7 +41,9 @@ export function Sources(): React.JSX.Element {
         // The API will return empty if not authenticated
         setLoading(true);
         getAccountSources()
-            .then(setSources)
+            .then((accountSources: AccountSource[]) => {
+                setSources(convertSources(accountSources));
+            })
             .catch((error) => {
                 console.error(error);
                 setError('Failed to load sources');
