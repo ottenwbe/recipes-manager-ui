@@ -3,7 +3,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import HomeIcon from '@mui/icons-material/Home';
 import LocalDiningIcon from '@mui/icons-material/LocalDining';
 import MenuIcon from '@mui/icons-material/Menu';
-import RestaurantMenuIcon from '@mui/icons-material/RestaurantMenu';
+import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import SearchIcon from '@mui/icons-material/Search';
 import StorageIcon from '@mui/icons-material/Storage';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
@@ -137,7 +137,7 @@ function DrawerList(props: { numRecipes: number }) {
             <NavLink to="/recipes" style={{ color: '#505050', textDecoration: 'none' }}>
                 <ListItemButton key="All Recipes" selected={selectedItem('#/recipes')}>
                     <ListItemIcon>
-                        <RestaurantMenuIcon style={{ color: '#505050' }} />
+                        <FormatListBulletedIcon style={{ color: '#505050' }} />
                     </ListItemIcon>
                     <ListItemText primary="All Recipes" />
                 </ListItemButton>
