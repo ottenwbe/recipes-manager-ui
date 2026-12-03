@@ -39,16 +39,8 @@ jobs:
     - run: npm test
 
     # build test docker image (only on pull requests to save resources)
-    - name: Set up QEMU
-      if: success() && github.event_name == 'pull_request'
-      uses: docker/setup-qemu-action@v4.4.0
-    - name: Set up Docker Buildx
-      if: success() && github.event_name == 'pull_request'
-      uses: docker/setup-buildx-action@v4.4.1
-    - name: Docker Buildx (build)
+    # amd64-only, native builder — no QEMU/buildx needed
+    - name: Docker build
       if: success() && github.event_name == 'pull_request'
       run: |
-        # Build for the default platform only (amd64) to keep CI fast.
-        # To build multi-arch (linux/arm64/v8,linux/amd64) again, use:
-        #   bash scripts/docker.sh build --multi
-        bash scripts/docker.sh build
+        bash scripts/docker.sh build --skip-validation

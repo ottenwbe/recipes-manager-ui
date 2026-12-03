@@ -57,11 +57,13 @@ test/
 
 `.github/workflows/`:
 
-- `node.js.yml` — on push to `master`/`feature/**`/`fix/**` and PRs to `master`: `npm ci` → `npm run lint` → `npm run build` → `npm test` on Node 26.x; on PRs also builds the amd64 Docker image.
-- `docker.yml` — manual (`workflow_dispatch`): multi-arch Docker build/push via `scripts/docker.sh`.
-- `release.yml` — on tag push: builds/pushes the tagged Docker image and creates the GitHub release (changelog via `release-changelog-builder-action`, config `.github/config/release-config.yml`).
+- `node.js.yml` — on push to `master`/`feature/**`/`fix/**` and PRs to `master`: `npm ci` → `npm run lint` → `npm run build` → `npm test` on Node 26.x; on PRs also builds the amd64 Docker image (`--skip-validation`, since CI already ran the checks).
+- `docker.yml` — manual (`workflow_dispatch`): amd64-only Docker build/push via `scripts/docker.sh`.
+- `release.yml` — on tag push: builds/pushes the tagged amd64 Docker image and creates the GitHub release (changelog via `release-changelog-builder-action`, config `.github/config/release-config.yml`).
 
-Pinned action versions (verify publish date ≥ 4 days before bumping): `actions/checkout@v7.0.1`, `actions/setup-node@v7.1.0`, `docker/setup-qemu-action@v4.4.0`, `docker/setup-buildx-action@v4.4.1`, `docker/login-action@v4.8.0`, `mikepenz/release-changelog-builder-action@v6.5.0`, `actions/create-release@v1.1.4`.
+Docker builds are **amd64-only** (native to the runner) — no QEMU, no buildx multi-arch, no arm64 (`scripts/docker.sh` has no `--multi` anymore).
+
+Pinned action versions (verify publish date ≥ 4 days before bumping): `actions/checkout@v7.0.1`, `actions/setup-node@v7.1.0`, `docker/login-action@v4.8.0`, `mikepenz/release-changelog-builder-action@v6.5.0`, `actions/create-release@v1.1.4`.
 
 `.github/dependabot.yml` opens weekly npm + github-actions update PRs.
 
