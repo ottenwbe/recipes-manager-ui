@@ -12,25 +12,36 @@ import { RandomRecipe } from '../../features/recipes/RandomRecipe';
 import { Sources } from './Sources';
 import { AppShell } from '../../components/AppShell';
 import { Account } from './Account';
+import { AuthProvider } from '../../context/AuthContext';
+import { ProtectedRoute, PublicRoute } from '../../components/ProtectedRoute';
+import { LoginPage } from '../../pages/LoginPage';
+import { AccountSourcesPage } from '../../pages/AccountSourcesPage';
+import { OAuthCallbackPage } from '../../pages/OAuthCallbackPage';
+import { MyRecipesPage } from '../../pages/MyRecipesPage';
 
 function App() {
     return (
         <HashRouter>
-            <AppShell>
-                <Routes>
-                    <Route path="/" element={<Navigate to="/recipes" />} />
-                    <Route path="/news" element={<Home />} />
-                    <Route path="/recipes" element={<Recipes />} />
-                    <Route path="/recipes/:recipe" element={<Recipes />} />
-                    <Route path="/add" element={<RecipeForm />} />
-                    <Route path="/rand" element={<RandomRecipe />} />
-                    <Route path="/src" element={<Sources />} />
-                    <Route path="/account" element={<Account />} />
-                    <Route path="/login" element={<Home />} />
-                    <Route path="/health" element={<div style={{ textAlign: 'center' }}>I am Up</div>} />
-                    <Route path="*" element={<NotFoundPage />} />
-                </Routes>
-            </AppShell>
+            <AuthProvider>
+                <AppShell>
+                    <Routes>
+                        <Route path="/" element={<Navigate to="/recipes" />} />
+                        <Route path="/news" element={<Home />} />
+                        <Route path="/recipes" element={<Recipes />} />
+                        <Route path="/recipes/:recipe" element={<Recipes />} />
+                        <Route path="/my-recipes" element={<ProtectedRoute><MyRecipesPage /></ProtectedRoute>} />
+                        <Route path="/add" element={<ProtectedRoute><RecipeForm /></ProtectedRoute>} />
+                        <Route path="/rand" element={<RandomRecipe />} />
+                        <Route path="/src" element={<Sources />} />
+                        <Route path="/account" element={<Account />} />
+                        <Route path="/account/sources" element={<ProtectedRoute><AccountSourcesPage /></ProtectedRoute>} />
+                        <Route path="/login" element={<PublicRoute redirectIfAuthenticated="/recipes"><LoginPage /></PublicRoute>} />
+                        <Route path="/oauth-callback" element={<OAuthCallbackPage />} />
+                        <Route path="/health" element={<div style={{ textAlign: 'center' }}>I am Up</div>} />
+                        <Route path="*" element={<NotFoundPage />} />
+                    </Routes>
+                </AppShell>
+            </AuthProvider>
         </HashRouter>
     );
 }

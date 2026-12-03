@@ -235,12 +235,15 @@ describe('getRandomRecipe', () => {
 // ============================================================================
 
 describe('deleteRecipe', () => {
-  it('sends DELETE request to correct URL', async () => {
+  it('sends DELETE request to correct URL with credentials', async () => {
     mockFetch(jsonResponse({}, true, 200));
 
     await deleteRecipe('abc123');
 
-    expect(global.fetch).toHaveBeenCalledWith('/api/v1/recipes/abc123', { method: 'DELETE' });
+    expect(global.fetch).toHaveBeenCalledWith('/api/v1/recipes/abc123', { 
+      method: 'DELETE',
+      credentials: 'include',
+    });
   });
 
   it('throws on HTTP error', async () => {

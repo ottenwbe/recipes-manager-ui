@@ -1,4 +1,5 @@
 import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
 import React, { useState } from 'react';
 import { RecipeEdit } from './RecipeEdit';
 import { RecipeUpdateDialog } from './RecipeUpdateDialog';
@@ -7,6 +8,7 @@ import { PageHeader } from '../../common/components/PageHeader';
 import { useNavigate } from 'react-router-dom';
 import type { Ingredient, Recipe } from '../../common/types';
 import { useRecipeCount } from '../../context/RecipeCountContext';
+import { useAuth } from '../../context/AuthContext';
 
 interface RecipeFormProps {
     onRecipesChange?: () => void;
@@ -73,18 +75,40 @@ export function RecipeForm(props: RecipeFormProps) {
         event.preventDefault();
     }
 
+    const { isAuthenticated, isKeycloakEnabled } = useAuth();
+
     return (
         <React.Fragment>
             <PageHeader pageName="Add Recipe" />
 
             <RecipeUpdateDialog open={openDialog} submitSuccess={submitSuccess} submitting={submitting} onClose={handleDialogClose} />
 
+            {!isKeycloakEnabled() ? (
+                <Chip 
+                    label="Dev Mode: Recipe will be created without authentication"
+                    color="warning"
+                    sx={{ mb: 2 }}
+                />
+            ) : !isAuthenticated() ? (
+                <Chip 
+                    label="Please log in to create recipes"
+                    color="error"
+                    sx={{ mb: 2 }}
+                />
+            ) : (
+                <Chip 
+                    label={`Auth enabled - recipe will belong to your account`}
+                    color="success"
+                    sx={{ mb: 2 }}
+                />
+            )}
+
             <form onSubmit={handleSubmit}>
                 <h1>Compose your Recipe</h1>
                 <br />
                 <RecipeEdit recipe={recipe} onChange={handleChange} />
                 <p />
-                <Button fullWidth variant="outlined" type="submit" value="Submit" color="primary">
+                <Button fullWidth variant="outlined" type="submit" value="Submit" color="primary" disabled={submitting}>
                     Submit
                 </Button>
                 <p />

@@ -28,6 +28,8 @@ export interface Recipe {
   servings: number;
   components: RecipeComponent[];
   pictureLink: string[];
+  /** Account ID of the owner - required for new recipes */
+  accId?: string;
 }
 
 // ============================================================================
@@ -53,6 +55,28 @@ export interface SimilarRecipesResponse {
 // NOTE: GET /api/v1/recipes/:id returns Recipe directly (c.JSON(200, recipe))
 // NOTE: GET /api/v1/recipes-random returns Recipe directly (c.JSON(200, recipe))
 // NOTE: GET /api/v1/recipes-count returns bare number as string (c.String)
+
+// ============================================================================
+// Source Types
+// ============================================================================
+
+/**
+ * Recipe Source from the backend (account-specific)
+ */
+export interface RecipeSource {
+  id: string;
+  name: string;
+  connected: boolean;
+  /** Account ID that owns this source */
+  accId: string;
+}
+
+/**
+ * Response for listing all sources for an account
+ */
+export interface AccountSourcesResponse {
+  sources: Record<string, RecipeSource>;
+}
 
 // ============================================================================
 // Request Parameters

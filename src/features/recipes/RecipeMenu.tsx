@@ -5,6 +5,7 @@ import MenuList from '@mui/material/MenuList';
 import Paper from '@mui/material/Paper';
 import Popper from '@mui/material/Popper';
 import React from 'react';
+import { useAuth } from '../../context/AuthContext';
 
 interface RecipeMenuProps {
     open: boolean;
@@ -15,9 +16,20 @@ interface RecipeMenuProps {
     onFindSimilar: () => void;
     onListKeyDown: React.KeyboardEventHandler;
     onOpen: () => void;
+    /** Recipe's account ID (owner). If provided, only owner can edit/delete. */
+    recipeAccId?: string;
 }
 
 export function RecipeMenu(props: RecipeMenuProps) {
+    const { isAuthenticated, isKeycloakEnabled } = useAuth();
+    
+    // Check if user can edit/delete this recipe
+    // In dev mode (Keycloak disabled), allow all actions for testing
+    // In production mode, only allow if authenticated
+    // Note: We don't have the current user's account ID yet to verify ownership,
+    // so we just check authentication. The backend will enforce ownership.
+    const canEditOrDelete = !isKeycloakEnabled() || isAuthenticated();
+
     return (
         <Popper open={props.open} anchorEl={props.menuRef.current} role={undefined} transition disablePortal>
             {({ TransitionProps, placement }) => (
@@ -29,8 +41,12 @@ export function RecipeMenu(props: RecipeMenuProps) {
                         <ClickAwayListener onClickAway={props.onClose}>
                             <MenuList autoFocusItem={props.open} id="menu-list-grow" onKeyDown={props.onListKeyDown}>
                                 <MenuItem onClick={props.onOpen}>Open</MenuItem>
-                                <MenuItem onClick={props.onEdit}>Edit</MenuItem>
-                                <MenuItem onClick={props.onDelete}>Delete</MenuItem>
+                                {canEditOrDelete && (
+                                    <MenuItem onClick={props.onEdit}>Edit</MenuItem>
+                                )}
+                                {canEditOrDelete && (
+                                    <MenuItem onClick={props.onDelete}>Delete</MenuItem>
+                                )}
                                 <MenuItem onClick={props.onFindSimilar}>Find Similar Recipes</MenuItem>
                             </MenuList>
                         </ClickAwayListener>

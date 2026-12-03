@@ -6,6 +6,7 @@ import Collapse from '@mui/material/Collapse';
 import IconButton from '@mui/material/IconButton';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import Chip from '@mui/material/Chip';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import LaunchIcon from '@mui/icons-material/Launch';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
@@ -167,7 +168,23 @@ export function RecipeCard(props: RecipeCardProps) {
         <div key={keyName("recipe")}>
             {recipe !== null && <RecipeDialog key={keyName("recipeDialog")} recipe={recipe} open={openEditDialog} onClose={onCloseDialog} />}
             <Card key={keyName("card")}>
-                <CardHeader key={keyName("cardheader")} title={recipe != null ? recipe.name : ""} subheader="Recipe" style={{ backgroundColor: "#2196f3" }}
+                <CardHeader 
+                    key={keyName("cardheader")} 
+                    title={recipe != null ? recipe.name : ""} 
+                    subheader={
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <span>Recipe</span>
+                            {recipe?.accId && (
+                                <Chip 
+                                    label={`AccID: ${recipe.accId}`} 
+                                    size="small"
+                                    variant="outlined"
+                                    sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.5)' }}
+                                />
+                            )}
+                        </div>
+                    }
+                    style={{ backgroundColor: "#2196f3" }}
                     action={<div>
                         <IconButton onClick={handleOpen} aria-expanded={expanded} aria-label="Show more">
                             <LaunchIcon />
@@ -178,7 +195,8 @@ export function RecipeCard(props: RecipeCardProps) {
                         <IconButton ref={anchorRef} onClick={handleMoreClick} aria-label="Menu">
                             <MoreVertIcon />
                         </IconButton>
-                    </div>} />
+                    </div>} 
+                />
                 <RecipeAlert
                     key={keyName("recipeAlert")}
                     enabled={lastError !== ""}
@@ -205,6 +223,16 @@ export function RecipeCard(props: RecipeCardProps) {
                         <RecipeDescription recipe={recipe} />
                     </CardContent>
                 </Collapse>
-                <RecipeMenu open={open} onListKeyDown={handleListKeyDown} menuRef={anchorRef} onEdit={handleEdit} onDelete={handleDelete} onClose={handleClose} onFindSimilar={handleSimilar} onOpen={handleOpen} />
+                <RecipeMenu 
+                    open={open} 
+                    onListKeyDown={handleListKeyDown} 
+                    menuRef={anchorRef} 
+                    onEdit={handleEdit} 
+                    onDelete={handleDelete} 
+                    onClose={handleClose} 
+                    onFindSimilar={handleSimilar} 
+                    onOpen={handleOpen} 
+                    recipeAccId={recipe?.accId}
+                />
             </Card></div>);
 }
