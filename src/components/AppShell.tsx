@@ -155,10 +155,10 @@ function DrawerList(props: { numRecipes: number }) {
                 </ListItemButton>
             </NavLink>
             <Divider />
-            <NavLink to="/src" style={{ color: '#505050', textDecoration: 'none' }}>
-                <ListItemButton key="Sources" selected={selectedItem('#/sources')}>
+            <NavLink to="/account/sources" style={{ color: '#505050', textDecoration: 'none' }}>
+                <ListItemButton key="MySources" selected={selectedItem('#/account/sources')}>
                     <ListItemIcon><StorageIcon style={{ color: '#505050' }} /></ListItemIcon>
-                    <ListItemText primary="Recipe Sources" />
+                    <ListItemText primary="My Recipe Sources" />
                 </ListItemButton>
             </NavLink>
             <Divider />
@@ -172,12 +172,6 @@ function DrawerList(props: { numRecipes: number }) {
                 <ListItemButton key="Account" selected={selectedItem('#/account')}>
                     <ListItemIcon><AccountCircle style={{ color: '#505050' }} /></ListItemIcon>
                     <ListItemText primary="Account" />
-                </ListItemButton>
-            </NavLink>
-            <NavLink to="/account/sources" style={{ color: '#505050', textDecoration: 'none' }}>
-                <ListItemButton key="AccountSources" selected={selectedItem('#/account/sources')}>
-                    <ListItemIcon><StorageIcon style={{ color: '#505050' }} /></ListItemIcon>
-                    <ListItemText primary="My Sources" />
                 </ListItemButton>
             </NavLink>
             <p />
