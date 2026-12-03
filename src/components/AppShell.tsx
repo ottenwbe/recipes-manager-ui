@@ -31,6 +31,7 @@ import { TextContextComponent } from '../common/context/TextContextProvider';
 import pkg from '../../package.json';
 import { AccountCircle } from '@mui/icons-material';
 import Box from '@mui/material/Box';
+import Tooltip from '@mui/material/Tooltip';
 import { styled } from '@mui/material/styles';
 import { Footer } from '../common/components/Footer';
 import { getRecipeCount } from '../api/recipes';
@@ -169,12 +170,6 @@ function DrawerList(props: { numRecipes: number }) {
                     <ListItemText primary="News" />
                 </ListItemButton>
             </NavLink>
-            <NavLink to="/account" style={{ color: '#505050', textDecoration: 'none' }}>
-                <ListItemButton key="Account" selected={selectedItem('#/account')}>
-                    <ListItemIcon><AccountCircle style={{ color: '#505050' }} /></ListItemIcon>
-                    <ListItemText primary="Account" />
-                </ListItemButton>
-            </NavLink>
             <p />
             <Divider variant='middle' />
             <div style={{ textAlign: 'center' }} >
@@ -218,24 +213,31 @@ function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
                         </IconButton>}
                         <img src={logo} alt="Recipes Manager Logo" style={{ height: '32px', marginRight: '16px' }} />
                         <div style={{ flexGrow: 1, }} />
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mr: 2 }}>
-                            <AuthStatusIndicator showChip={true} />
-                            <AuthButton />
-                        </Box>
                         <OutlinedInput
-                            fullWidth
                             id="search-input"
                             placeholder="Search for recipes"
                             onChange={handleSearchTermChange}
                             onKeyDown={handleKeyDown}
+                            sx={{ width: { xs: 140, sm: 220, md: 320 }, mr: 2, backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 2,
+                                 '& fieldset': { border: 'none' }, color: 'inherit',
+                                 '& input::placeholder': { color: 'rgba(255,255,255,0.7)' } }}
                             endAdornment={
                                 <InputAdornment position="end">
-                                    <IconButton onClick={handleSearchClick}>
+                                    <IconButton onClick={handleSearchClick} sx={{ color: 'inherit' }}>
                                         <SearchIcon />
                                     </IconButton>
                                 </InputAdornment>
                             }
                         />
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <AuthStatusIndicator showChip={true} />
+                            <AuthButton />
+                            <Tooltip title="Account">
+                                <IconButton component={NavLink} to="/account" aria-label="Account" sx={{ color: 'inherit' }}>
+                                    <AccountCircle />
+                                </IconButton>
+                            </Tooltip>
+                        </Box>
                     </Toolbar>
                 </StyledAppBar>
             </ThemeProvider>
