@@ -39,7 +39,7 @@ import { RecipeCountContext } from '../context/RecipeCountContext';
 import { ErrorNotificationProvider } from '../components/ErrorNotification';
 import { ApiErrorBoundary } from '../components/ApiErrorBoundary';
 import { AuthButton } from '../components/AuthButton';
-import { AuthStatusIndicator } from '../components/AuthStatusIndicator';
+import { useAuth } from '../context/AuthContext';
 
 const drawerWidth = 240;
 
@@ -182,6 +182,8 @@ function DrawerList(props: { numRecipes: number }) {
 function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
     const [searchTerm, setSearchTerm] = useState("");
     const navigate = useNavigate();
+    const { isAuthenticated, isKeycloakEnabled } = useAuth();
+    const signedIn = isKeycloakEnabled() && isAuthenticated();
 
     const handleSearchClick = () => {
         navigate({
@@ -212,13 +214,13 @@ function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
                             <MenuIcon />
                         </IconButton>}
                         <img src={logo} alt="Recipes Manager Logo" style={{ height: '32px', marginRight: '16px' }} />
-                        <div style={{ flexGrow: 1, }} />
                         <OutlinedInput
+                            fullWidth
                             id="search-input"
                             placeholder="Search for recipes"
                             onChange={handleSearchTermChange}
                             onKeyDown={handleKeyDown}
-                            sx={{ width: { xs: 140, sm: 220, md: 320 }, mr: 2, backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 2,
+                            sx={{ mx: 2, backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 2,
                                  '& fieldset': { border: 'none' }, color: 'inherit',
                                  '& input::placeholder': { color: 'rgba(255,255,255,0.7)' } }}
                             endAdornment={
@@ -230,10 +232,19 @@ function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
                             }
                         />
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <AuthStatusIndicator showChip={true} />
                             <AuthButton />
-                            <Tooltip title="Account">
-                                <IconButton component={NavLink} to="/account" aria-label="Account" sx={{ color: 'inherit' }}>
+                            <Tooltip title={signedIn ? 'Account — signed in' : 'Account — signed out'}>
+                                <IconButton
+                                    component={NavLink}
+                                    to="/account"
+                                    aria-label="Account"
+                                    sx={{
+                                        color: signedIn ? 'success.light' : 'rgba(255,255,255,0.85)',
+                                        border: '1px solid',
+                                        borderColor: signedIn ? 'success.light' : 'rgba(255,255,255,0.4)',
+                                        borderRadius: '50%',
+                                    }}
+                                >
                                     <AccountCircle />
                                 </IconButton>
                             </Tooltip>
