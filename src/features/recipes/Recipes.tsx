@@ -1,15 +1,19 @@
 import Backdrop from '@mui/material/Backdrop';
+import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import React, { Fragment, useContext } from 'react';
 import { PageHeader } from "../../common/components/PageHeader";
 import { RecipeChips } from './RecipeChips';
 import { RecipeCard } from './RecipeCard';
-import { useSearchParams, useNavigate, useParams } from 'react-router-dom';
+import { useSearchParams, useNavigate, useParams, Link } from 'react-router-dom';
 import { TextContext } from '../../common/context/TextContext';
 import { textFromContext } from '../../common/context/TextContextProvider';
 import type { RecipeId } from '../../common/types';
 import { getAllRecipes, searchRecipes, getSimilarRecipes } from '../../api/recipes';
 import { useRecipeCount } from '../../context/RecipeCountContext';
+import { useAuth } from '../../context/AuthContext';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
 
 class RequestedRecipes {
     search: string | null;
@@ -57,6 +61,7 @@ export function Recipes(props: RecipesProps) {
 
     const texts = useContext(TextContext);
     const { refresh: refreshRecipeCount } = useRecipeCount();
+    const { isAuthenticated, isKeycloakEnabled } = useAuth();
 
     const handleDeleteRecipe = (removedID: RecipeId) => {
         // Notify both the legacy prop and the context
@@ -189,10 +194,28 @@ export function Recipes(props: RecipesProps) {
         return query === '' ? '' : `?${query}`;
     }
 
+    // Show My Recipes button only if authenticated (or in dev mode)
+    const showMyRecipesButton = !isKeycloakEnabled() || isAuthenticated();
+
     return (
         <React.Fragment>
             <PageHeader pageName={textFromContext(texts, 'recipesPageHeading')} />
             <p />
+            
+            {showMyRecipesButton && (
+                <Box sx={{ mb: 2 }}>
+                    <Button 
+                        component={Link} 
+                        to="/my-recipes"
+                        variant="contained"
+                        color="primary"
+                        size="small"
+                    >
+                        <Typography variant="body2">View My Recipes</Typography>
+                    </Button>
+                </Box>
+            )}
+            
             <RecipeChips data={searchParams} loading={loading.current} handleChipDelete={handleDataDelete} />
             <p />
             {renderRecipes()}

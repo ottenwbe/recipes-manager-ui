@@ -19,6 +19,8 @@ import {
   syncAccountSource,
   connectAccountSource,
   createAccountSource,
+  importFromAccountSource,
+  exportToAccountSource,
 } from '../api/sources';
 import { SourceCard } from '../features/sources/SourceCard';
 import { ConnectSourceDialog } from '../features/sources/ConnectSourceDialog';
@@ -132,6 +134,32 @@ export function AccountSourcesPage() {
     }
   };
 
+  const handleImport = async (sourceId: string) => {
+    try {
+      const result = await importFromAccountSource(sourceId);
+      setError(null);
+      // Show success message
+      setError(`Imported ${result.importedCount} recipes successfully!`);
+      // Refresh after import
+      await fetchSources();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to import recipes');
+    }
+  };
+
+  const handleExport = async (sourceId: string) => {
+    try {
+      // For now, export all recipes from this source
+      // In the future, we might want to select specific recipes
+      const result = await exportToAccountSource(sourceId, []);
+      setError(null);
+      // Show success message
+      setError(`Exported ${result.exportedCount} recipes successfully!`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to export recipes');
+    }
+  };
+
   // In dev mode, show a helpful message
   if (!isKeycloakEnabled()) {
     return (
@@ -200,6 +228,8 @@ export function AccountSourcesPage() {
                     onSync={handleSync}
                     onDelete={handleDeleteClick}
                     onConnect={handleConnectExistingSource}
+                    onImport={handleImport}
+                    onExport={handleExport}
                     showAccId={true}
                   />
                 ))}

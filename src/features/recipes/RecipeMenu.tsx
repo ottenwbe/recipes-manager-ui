@@ -16,19 +16,44 @@ interface RecipeMenuProps {
     onFindSimilar: () => void;
     onListKeyDown: React.KeyboardEventHandler;
     onOpen: () => void;
-    /** Recipe's account ID (owner). If provided, only owner can edit/delete. */
+    /** Recipe's account ID (owner). If provided and userId is available, only owner can edit/delete. */
     recipeAccId?: string;
+    /** Recipe ID for ownership check */
+    recipeId?: string | number;
 }
 
 export function RecipeMenu(props: RecipeMenuProps) {
-    const { isAuthenticated, isKeycloakEnabled } = useAuth();
+    const { isAuthenticated, isKeycloakEnabled, userId } = useAuth();
     
-    // Check if user can edit/delete this recipe
-    // In dev mode (Keycloak disabled), allow all actions for testing
-    // In production mode, only allow if authenticated
-    // Note: We don't have the current user's account ID yet to verify ownership,
-    // so we just check authentication. The backend will enforce ownership.
-    const canEditOrDelete = !isKeycloakEnabled() || isAuthenticated();
+    // Determine if user can edit/delete this recipe
+    // 
+    // Strategy (per design doc Option D):
+    // - Dev mode (Keycloak disabled): Allow all actions for testing
+    // - Production mode without userId: Fall back to isAuthenticated() only
+    //   (backend will enforce ownership anyway via JWT claims)
+    // - Production mode with userId: Check if current user owns the recipe
+    //
+    const canEditOrDelete = (() => {
+        // Dev mode: allow all actions
+        if (!isKeycloakEnabled()) {
+            return true;
+        }
+        
+        // Not authenticated: no edit/delete
+        if (!isAuthenticated()) {
+            return false;
+        }
+        
+        // Authenticated but no userId available (backend doesn't expose /auth/me)
+        // OR no recipe owner info: fall back to authenticated check
+        // Backend will enforce actual ownership via JWT claims
+        if (!userId || !props.recipeAccId) {
+            return true;
+        }
+        
+        // Both userId and recipe owner available: check if they match
+        return userId === props.recipeAccId;
+    })();
 
     return (
         <Popper open={props.open} anchorEl={props.menuRef.current} role={undefined} transition disablePortal>

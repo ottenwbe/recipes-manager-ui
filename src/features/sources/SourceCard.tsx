@@ -12,6 +12,8 @@ import CloudIcon from '@mui/icons-material/Cloud';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
 import WarningIcon from '@mui/icons-material/Warning';
+import CloudDownloadIcon from '@mui/icons-material/CloudDownload';
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import { AccountSource, SourceType, SourceSyncStatus } from '../../api/types';
 
 interface SourceCardProps {
@@ -19,6 +21,8 @@ interface SourceCardProps {
   onSync: (sourceId: string) => void;
   onDelete: (sourceId: string) => void;
   onConnect?: (sourceId: string) => void;
+  onImport?: (sourceId: string) => void;
+  onExport?: (sourceId: string) => void;
   showAccId?: boolean;
 }
 
@@ -26,13 +30,15 @@ interface SourceCardProps {
  * SourceCard - Displays a single account source with actions
  * 
  * Shows source information including name, type, sync status, and owner account ID.
- * Provides actions for syncing, deleting, and reconnecting sources.
+ * Provides actions for syncing, deleting, reconnecting, importing, and exporting.
  */
 export function SourceCard({ 
   source, 
   onSync, 
   onDelete, 
   onConnect,
+  onImport,
+  onExport,
   showAccId = true 
 }: SourceCardProps) {
   const getSourceIcon = (type: SourceType) => {
@@ -150,6 +156,28 @@ export function SourceCard({
       </CardContent>
 
       <CardActions>
+        {onImport && (
+          <Tooltip title="Import recipes from this source">
+            <IconButton 
+              aria-label="import recipes" 
+              onClick={() => onImport(source.id)}
+              disabled={source.syncStatus === 'syncing'}
+            >
+              <CloudDownloadIcon />
+            </IconButton>
+          </Tooltip>
+        )}
+        {onExport && (
+          <Tooltip title="Export recipes to this source">
+            <IconButton 
+              aria-label="export recipes" 
+              onClick={() => onExport(source.id)}
+              disabled={source.syncStatus === 'syncing'}
+            >
+              <CloudUploadIcon />
+            </IconButton>
+          </Tooltip>
+        )}
         <Tooltip title="Sync now">
           <IconButton 
             aria-label="sync" 

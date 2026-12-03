@@ -33,6 +33,10 @@ import { styled } from '@mui/material/styles';
 import { Footer } from '../common/components/Footer';
 import { getRecipeCount } from '../api/recipes';
 import { RecipeCountContext } from '../context/RecipeCountContext';
+import { ErrorNotificationProvider } from '../components/ErrorNotification';
+import { ApiErrorBoundary } from '../components/ApiErrorBoundary';
+import { AuthButton } from '../components/AuthButton';
+import { AuthStatusIndicator } from '../components/AuthStatusIndicator';
 
 const drawerWidth = 240;
 
@@ -216,6 +220,8 @@ function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
                         </IconButton>}
                         <img src={logo} alt="Recipes Manager Logo" style={{ height: '32px', marginRight: '16px' }} />
                         <div style={{ flexGrow: 1, }} />
+                        <AuthStatusIndicator showChip={true} />
+                        <AuthButton />
                         <OutlinedInput
                             fullWidth
                             id="search-input"
@@ -289,16 +295,20 @@ export function AppShell({ children }: AppShellProps) {
 
     return (
         <ThemeProvider theme={theme}>
-            <RecipeCountContext.Provider value={{ count: numRecipes, refresh: fetchRecipeCount }}>
-                <AppDrawer open={menuOpen} numRecipes={numRecipes} onClose={handleDrawerClose} />
-                <AppHeader open={menuOpen} onDrawerOpen={handleDrawerOpen} />
-                <Container maxWidth="xl">
-                    <Main open={menuOpen}>
-                        {children}
-                    </Main>
-                    <Footer />
-                </Container>
-            </RecipeCountContext.Provider>
+            <ErrorNotificationProvider>
+                <RecipeCountContext.Provider value={{ count: numRecipes, refresh: fetchRecipeCount }}>
+                    <AppDrawer open={menuOpen} numRecipes={numRecipes} onClose={handleDrawerClose} />
+                    <AppHeader open={menuOpen} onDrawerOpen={handleDrawerOpen} />
+                    <Container maxWidth="xl">
+                        <Main open={menuOpen}>
+                            <ApiErrorBoundary>
+                                {children}
+                            </ApiErrorBoundary>
+                        </Main>
+                        <Footer />
+                    </Container>
+                </RecipeCountContext.Provider>
+            </ErrorNotificationProvider>
         </ThemeProvider>
     );
 }

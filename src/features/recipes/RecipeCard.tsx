@@ -233,6 +233,7 @@ export function RecipeCard(props: RecipeCardProps) {
                     onFindSimilar={handleSimilar} 
                     onOpen={handleOpen} 
                     recipeAccId={recipe?.accId}
+                    recipeId={recipe?.id}
                 />
             </Card></div>);
 }
