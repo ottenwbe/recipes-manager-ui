@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      weekly:
+        day: "monday"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+    # Supply-chain guard: only accept dependency versions published at least
+    # 4 days ago for direct dependencies. Review PRs accordingly and pin
+    # fresher direct deps to the newest >=4-day-old version (see AGENTS.md).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      weekly:
+        day: "monday"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"

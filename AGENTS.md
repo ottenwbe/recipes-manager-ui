@@ -57,9 +57,19 @@ test/
 
 `.github/workflows/`:
 
-- `node.js.yml` — on push to `master`/`feature/**`/`fix/**` and PRs to `master`: `npm ci` → `npm run build` → `npm test` on Node 26.x.
+- `node.js.yml` — on push to `master`/`feature/**`/`fix/**` and PRs to `master`: `npm ci` → `npm run lint` → `npm run build` → `npm test` on Node 26.x; on PRs also builds the amd64 Docker image.
 - `docker.yml` — manual (`workflow_dispatch`): multi-arch Docker build/push via `scripts/docker.sh`.
-- `release.yml` — on tag push: builds and pushes the tagged Docker image.
+- `release.yml` — on tag push: builds/pushes the tagged Docker image and creates the GitHub release (changelog via `release-changelog-builder-action`, config `.github/config/release-config.yml`).
+
+Pinned action versions (verify publish date ≥ 4 days before bumping): `actions/checkout@v7.0.1`, `actions/setup-node@v7.1.0`, `docker/setup-qemu-action@v4.4.0`, `docker/setup-buildx-action@v4.4.1`, `docker/login-action@v4.8.0`, `mikepenz/release-changelog-builder-action@v6.5.0`, `actions/create-release@v1.1.4`.
+
+`.github/dependabot.yml` opens weekly npm + github-actions update PRs.
+
+## Dependency policy (supply chain)
+
+- **4-day rule for direct dependencies:** only use direct deps published ≥ 4 days ago. When bumping, pin too-new direct deps to the newest ≥4-day-old version (exact pin in `package.json`, e.g. `"vite": "8.4.0"` instead of `^8.4.0` while 8.4.1 is < 4 days old).
+- **Security overrides:** `overrides` in `package.json` force `glob`/`minimatch` to the patched lines (`glob@14.0.6`, `minimatch@11.0.9` — fixes GHSA-g3hv-75wg-m249 / GHSA-qxr8-q827-836c, DoS via glob-pattern amplification, dev-only transitive via jest/eslint). Run `npm audit` — target: 0 vulnerabilities.
+- **`typescript` stays on 6.x** (`^6.0.3`): `@typescript-eslint` v8 throws on TS ≥ 7 ("does not support TS 7.0"). Never let node_modules drift from the lockfile — always `npm ci`.
 
 ## Testing
 
