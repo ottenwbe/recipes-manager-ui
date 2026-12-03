@@ -40,7 +40,7 @@ src/
 │   └── RecipeCountContext.tsx  # { count, refresh } — badge count + refresh callback
 ├── common/
 │   ├── components/       # reusable UI, one component per file: App.tsx (routing only), Home, Footer,
-│   │                     #   PageHeader, Sources, Source, Account, Login, NotFoundPage, UseToken
+│   │                     #   PageHeader, Sources, Source, Account, Login, NotFoundPage
 │   ├── context/          # TextContext, TextContextProvider (i18n strings)
 │   └── types.ts          # re-exports API types + UI extensions (Recipe, Ingredient, RecipeSource, ...)
 ├── features/
@@ -119,7 +119,7 @@ npx jest -t "getAllRecipes"  # single test by name
 - `response.json() as T` is compile-time only; API layer adds runtime validators (`validateRecipe`, `validateRecipesResponse`)
 - Helm ingress: `/api/v1/recommendation` → recommender; `/api`, `/swagger` → backend; `/` → UI
 - Docker in this env is a Podman shim; push with `podman push --tls-verify=false`
-- Auth: backend mediates the Keycloak OIDC flow (tokens stored as HttpOnly cookies); UI calls `getAuthStatus()` / `redirectToLogin()` from `src/api/auth.ts` and uses the legacy localStorage-based `useToken` from `src/common/components/UseToken.ts` – don't read auth cookies/token directly in components
+- Auth: backend mediates the Keycloak OIDC flow (tokens stored as HttpOnly cookies); UI calls `getAuthStatus()` / `redirectToLogin()` from `src/api/auth.ts` – don't store or read auth tokens in the browser
 - Path aliases: `@components/*`, `@context/*`, `@public/*` are wired in Vite/Jest/TS; `@src/*` is only declared in `jsconfig.json` and is not wired into Vite/Jest – use the `@components` style aliases
 - ESLint lints TS/TSX via `@typescript-eslint` (flat config in `eslint.config.js`) — this requires `typescript < 7`; the lockfile pins 6.0.3. Run `npm ci` (never a drifted `npm install`) or the plugin throws "does not support TS 7.0"
 
