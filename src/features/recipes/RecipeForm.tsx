@@ -1,16 +1,12 @@
 import { Table, TableBody, TableContainer, TableHead, TableRow } from '@mui/material';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import CircularProgress from '@mui/material/CircularProgress';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogContentText from '@mui/material/DialogContentText';
-import DialogTitle from '@mui/material/DialogTitle';
 import IconButton from '@mui/material/IconButton';
 import TextField from '@mui/material/TextField';
 import DeleteIcon from '@mui/icons-material/Delete';
 import React, { useContext, useState } from 'react';
+import { RecipeUpdateDialog } from './RecipeUpdateDialog';
+import { createRecipe } from '../../api/recipes';
 import { PageHeader } from '../../common/components/PageHeader';
 import { TextContext } from '../../common/context/TextContext';
 import { textFromContext } from '../../common/context/TextContextProvider';
@@ -40,13 +36,6 @@ interface RecipeEditProps {
 
 interface RecipeFormProps {
     onRecipesChange?: () => void;
-}
-
-interface RecipeUpdateDialogProps {
-    open: boolean;
-    submitSuccess: boolean;
-    submitting: boolean;
-    onClose: () => void;
 }
 
 function newIngredient(): Ingredient {
@@ -315,11 +304,9 @@ export function RecipeForm(props: RecipeFormProps) {
 
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
         handleSubmitStart();
-        fetch('/api/v1/recipes', {
-            method: 'post',
-            body: JSON.stringify(recipe)
-        })
-        .then(response => response.ok ? setSubmitSuccess(true) : setSubmitSuccess(false))
+        createRecipe(recipe)
+        .then(() => setSubmitSuccess(true))
+        .catch(() => setSubmitSuccess(false))
         .then(() => {
             props.onRecipesChange?.();
             refreshRecipeCount();
@@ -345,43 +332,5 @@ export function RecipeForm(props: RecipeFormProps) {
                 <p />
             </form>
         </React.Fragment>
-    );
-}
-
-export function RecipeUpdateDialog(props: RecipeUpdateDialogProps) {
-
-    const renderDialogText = (): string => {
-        if (props.submitting) {
-            return("Wait until the new Recipe has been submitted!");
-        } else if (!props.submitting && props.submitSuccess) {
-            return("Recipe has been added successfully!");
-        }
-        return("Error during submission! Title of recipe might be in use!");        
-    }   
-
-    return (
-        <div>
-            <Dialog
-                open={props.open}
-                aria-labelledby="upload-dialog-title"
-                aria-describedby="alert-dialog-description"
-            >
-                <DialogTitle id="upload-dialog-title">{"Adding New Recipe"}</DialogTitle>
-                <DialogContent>
-                    {props.submitting && <CircularProgress />}
-                    <DialogContentText id="upload-dialog-description">
-                        {renderDialogText()}                        
-                    </DialogContentText>
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={props.onClose} color="primary" disabled={!props.submitSuccess}>
-                        Ok
-                    </Button>
-                    <Button onClick={props.onClose} color="primary" disabled={props.submitting}>
-                        Cancel
-                    </Button>                    
-                </DialogActions>
-            </Dialog>
-        </div>
     );
 }

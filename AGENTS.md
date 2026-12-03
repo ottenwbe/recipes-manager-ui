@@ -2,6 +2,10 @@
 
 React frontend for [recipes-manager](https://github.com/ottenwbe/recipes-manager). TypeScript + Vite 8 + MUI + Jest.
 
+## Default branch
+
+- `main` – default branch of this repo (tracks `origin/master`, the GitHub default).
+
 ## Commands
 
 ```sh
@@ -63,14 +67,18 @@ test/
 | `DELETE /api/v1/recipes/:id` | 200 empty | |
 | `GET /api/v1/recipes/:id/pictures/:name/` | `{ id, name, picture }` JSON | |
 | `GET /api/v1/recommendation/:id/components` | `{ recipes: string[] }` | Python recommender |
+| `GET /api/v1/auth/status` | `{ keycloakEnabled, authenticated }` | Auth status; tokens stored as HttpOnly cookies by backend |
+| `GET /api/v1/auth/keycloak/login` | redirect (302) | Keycloak login; optional `?returnTo=` path |
 
 ## Gotchas
 
-- Dev proxy: `vite.config.ts` proxies `/api` → `http://localhost:8080` (backend must be running)
+- Dev proxy: `vite.config.mjs` proxies `/api` → `http://localhost:8080` (backend must be running)
 - Jest can't parse SVG imports — mapped to `test/mocks/fileMock.js` via `moduleNameMapper`
 - `response.json() as T` is compile-time only; API layer adds runtime validators (`validateRecipe`, `validateRecipesResponse`)
 - Helm ingress: `/api/v1/recommendation` → recommender; `/api`, `/swagger` → backend; `/` → UI
 - Docker in this env is a Podman shim; push with `podman push --tls-verify=false`
+- Auth: backend mediates the Keycloak OIDC flow (tokens stored as HttpOnly cookies); UI calls `getAuthStatus()` / `redirectToLogin()` from `src/api/auth.ts` and uses the legacy localStorage-based `useToken` from `src/common/components/UseToken.ts` – don't read auth cookies/token directly in components
+- Path aliases: `@components/*`, `@context/*`, `@public/*` are wired in Vite/Jest/TS; `@src/*` is only declared in `jsconfig.json` and is not wired into Vite/Jest – use the `@components` style aliases
 
 ## Conventions
 
