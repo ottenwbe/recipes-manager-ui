@@ -7,7 +7,8 @@ import {
 import { Home } from './Home';
 import { NotFoundPage } from './NotFoundPage';
 import { RecipeForm } from '../../features/recipes/RecipeForm';
-import { RandomRecipe, Recipes } from '../../features/recipes/Recipes';
+import { Recipes } from '../../features/recipes/Recipes';
+import { RandomRecipe } from '../../features/recipes/RandomRecipe';
 import { Sources } from './Sources';
 import { AppShell } from '../../components/AppShell';
 import { Account } from './Account';

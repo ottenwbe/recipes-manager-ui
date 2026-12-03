@@ -63,7 +63,6 @@ Commands:
   push        Push Docker image
 
 Build options:
-  --multi            Use docker buildx for arm64/amd64 builds (cache-only unless --push)
   --push             Push image after build
   --tag TAG          Image tag (default: version from package.json)
   --registry REG     Docker registry (default: docker.io)
@@ -81,7 +80,7 @@ Environment:
 
 Examples:
   $0 build --type dev
-  $0 build --multi --push --type production
+  $0 build --push --type production
   $0 build --type dev --push
   $0 build --type dev --skip-validation
   $0 push --tag 1.0.0 -u user
@@ -139,7 +138,6 @@ docker_login() {
 # --- Build Command ---
 
 cmd_build() {
-    local multi=false
     local push_flag=false
     local tag=""
     local registry="docker.io"
@@ -148,7 +146,6 @@ cmd_build() {
 
     while [ $# -gt 0 ]; do
         case "$1" in
-            --multi) multi=true; shift ;;
             --push) push_flag=true; shift ;;
             --tag) tag="$2"; shift 2 ;;
             --registry) registry="$2"; shift 2 ;;
@@ -188,7 +185,7 @@ cmd_build() {
 
     local full_image="${registry:+${registry}/}${IMAGE_NAME}:${tag}"
 
-    # Build command
+    # Build command (single platform: the runner's native amd64 — no multi-arch/arm)
     local build_args=(
         build
         --build-arg "APP_VERSION=${app_version}"
@@ -204,22 +201,11 @@ cmd_build() {
         "."
     )
 
-    if [ "$multi" = true ]; then
-        build_args=("docker" "buildx" "${build_args[@]}")
-        build_args+=("--platform" "linux/arm64/v8,linux/amd64")
-        # Multi-platform results cannot be loaded by the Docker image exporter.
-        if [ "$push_flag" = true ]; then
-            build_args+=("--output" "type=registry,push=true")
-        else
-            build_args+=("--output" "type=cacheonly")
-        fi
+    # Use podman if docker is not available
+    if command -v podman &> /dev/null; then
+        build_args=("podman" "${build_args[@]}")
     else
-        # Use podman if docker is not available
-        if command -v podman &> /dev/null; then
-            build_args=("podman" "${build_args[@]}")
-        else
-            build_args=("docker" "${build_args[@]}")
-        fi
+        build_args=("docker" "${build_args[@]}")
     fi
 
     echo "Building ${full_image}..."
@@ -231,18 +217,14 @@ cmd_build() {
 
     "${build_args[@]}"
 
-    # For non-multi builds, push separately (multi builds handle push via buildx)
-    if [ "$push_flag" = true ] && [ "$multi" = false ]; then
+    # Push separately after build
+    if [ "$push_flag" = true ]; then
         echo ""
         cmd_push --tag "$tag" --registry "$registry"
     fi
 
     echo ""
-    if [ "$multi" = true ] && [ "$push_flag" = false ]; then
-        echo "Success: built ${full_image} (BuildKit cache only; not loaded locally)"
-    else
-        echo "Success: built ${full_image}"
-    fi
+    echo "Success: built ${full_image}"
 }
 
 # --- Push Command ---

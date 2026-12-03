@@ -8,11 +8,12 @@
  */
 
 import type {
-  Recipe,
+  Recipe as ApiRecipe,
   RecipesResponse,
   SimilarRecipesResponse,
   RecipeSearchParams,
 } from './types';
+import type { Recipe } from '../common/types';
 
 // ============================================================================
 // Base API Configuration
@@ -129,7 +130,7 @@ export async function searchRecipes(params: RecipeSearchParams): Promise<string[
  * Get a single recipe by ID.
  * GET /api/v1/recipes/:id → Recipe object directly (no envelope)
  */
-export async function getRecipeById(recipeId: string, servings?: number): Promise<Recipe> {
+export async function getRecipeById(recipeId: string, servings?: number): Promise<ApiRecipe> {
   let url = `${API_BASE_URL}/recipes/${recipeId}`;
 
   if (servings !== undefined && servings > 0) {
@@ -138,7 +139,7 @@ export async function getRecipeById(recipeId: string, servings?: number): Promis
 
   try {
     const response = await fetch(url);
-    return await checkResponse<Recipe>(response, validateRecipe);
+    return await checkResponse<ApiRecipe>(response, validateRecipe);
   } catch (error) {
     return handleApiError(error);
   }
@@ -185,10 +186,10 @@ export async function getSimilarRecipes(recipeId: string): Promise<string[]> {
  * Get a random recipe.
  * GET /api/v1/recipes-random → Recipe object directly (no envelope)
  */
-export async function getRandomRecipe(): Promise<Recipe> {
+export async function getRandomRecipe(): Promise<ApiRecipe> {
   try {
     const response = await fetch(`${API_BASE_URL}/recipes-random`);
-    return await checkResponse<Recipe>(response, validateRecipe);
+    return await checkResponse<ApiRecipe>(response, validateRecipe);
   } catch (error) {
     return handleApiError(error);
   }
@@ -207,6 +208,46 @@ export async function deleteRecipe(recipeId: string): Promise<void> {
     if (!response.ok) {
       const errorText = await response.text().catch(() => 'Unknown error');
       throw new Error(`Failed to delete recipe: HTTP ${response.status}: ${errorText}`);
+    }
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+/**
+ * Create a new recipe.
+ * POST /api/v1/recipes → 200 on success
+ */
+export async function createRecipe(recipe: Recipe): Promise<void> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/recipes`, {
+      method: 'POST',
+      body: JSON.stringify(recipe),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => 'Unknown error');
+      throw new Error(`Failed to create recipe: HTTP ${response.status}: ${errorText}`);
+    }
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+/**
+ * Update an existing recipe.
+ * PUT /api/v1/recipes/:id → 200 on success
+ */
+export async function updateRecipe(recipeId: string, recipe: Recipe): Promise<void> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/recipes/${recipeId}`, {
+      method: 'PUT',
+      body: JSON.stringify(recipe),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => 'Unknown error');
+      throw new Error(`Failed to update recipe: HTTP ${response.status}: ${errorText}`);
     }
   } catch (error) {
     return handleApiError(error);

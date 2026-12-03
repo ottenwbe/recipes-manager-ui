@@ -7,7 +7,8 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import FormControl from '@mui/material/FormControl';
 import React, { Component } from 'react';
-import { RecipeEdit } from './RecipeForm';
+import { RecipeEdit } from './RecipeEdit';
+import { updateRecipe } from '../../api/recipes';
 import type { Recipe } from '../../common/types';
 
 
@@ -44,10 +45,7 @@ export class RecipeDialog extends Component<RecipeDialogProps, RecipeDialogState
 
     submitRecipe = (): void => {
         this.setState({ loading: true })
-        fetch('/api/v1/recipes/' + this.state.recipe.id, {
-            method: 'put',
-            body: JSON.stringify(this.state.recipe)
-        })
+        updateRecipe(String(this.state.recipe.id), this.state.recipe)
             .then(() => this.props.onClose())
             .finally(() => this.setState({ loading: false }));
     }
