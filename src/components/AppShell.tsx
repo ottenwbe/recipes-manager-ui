@@ -2,8 +2,10 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import HomeIcon from '@mui/icons-material/Home';
 import LocalDiningIcon from '@mui/icons-material/LocalDining';
-import MenuIcon from '@mui/icons-material/Menu';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
+import CasinoIcon from '@mui/icons-material/Casino';
+import AddCircleIcon from '@mui/icons-material/AddCircle';
+import MenuIcon from '@mui/icons-material/Menu';
 import SearchIcon from '@mui/icons-material/Search';
 import StorageIcon from '@mui/icons-material/Storage';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
@@ -146,13 +148,17 @@ function DrawerList(props: { numRecipes: number }) {
             </NavLink>
             <NavLink to="/rand" style={{ color: '#505050', textDecoration: 'none' }}>
                 <ListItemButton key="Random Recipes" selected={selectedItem('#/rand')}>
-                    <ListItemIcon />
+                    <ListItemIcon>
+                        <CasinoIcon style={{ color: '#505050' }} />
+                    </ListItemIcon>
                     <ListItemText primary="Random Recipes" />
                 </ListItemButton>
             </NavLink>
             <NavLink to="/add" style={{ color: '#505050', textDecoration: 'none' }}>
                 <ListItemButton key="Add Recipes" selected={selectedItem('#/add')}>
-                    <ListItemIcon />
+                    <ListItemIcon>
+                        <AddCircleIcon style={{ color: '#505050' }} />
+                    </ListItemIcon>
                     <ListItemText primary="Add Recipes" />
                 </ListItemButton>
             </NavLink>
