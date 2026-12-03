@@ -12,6 +12,13 @@ jest.mock('../src/features/recipes/Recipes', () => {
       const { recipe } = useParams();
       return React.createElement('div', null, recipe ? `Recipe ${recipe}` : 'Recipes page');
     },
+  };
+});
+
+jest.mock('../src/features/recipes/RandomRecipe', () => {
+  const React = jest.requireActual('react');
+
+  return {
     RandomRecipe: () => React.createElement('div', null, 'Random recipe page'),
   };
 });

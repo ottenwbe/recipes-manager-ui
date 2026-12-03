@@ -7,7 +7,7 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import FormControl from '@mui/material/FormControl';
 import React, { Component } from 'react';
-import { RecipeEdit } from './RecipeForm';
+import { RecipeEdit } from './RecipeEdit';
 import { updateRecipe } from '../../api/recipes';
 import type { Recipe } from '../../common/types';
 
