@@ -45,6 +45,50 @@ export interface RecipesResponse {
 }
 
 /**
+ * GET /api/v1/recipes/me → { recipes: Recipe[] }
+ * Returns the authenticated user's recipes
+ */
+export interface RecipeListResponse {
+  recipes: Recipe[];
+}
+
+/**
+ * Response for a single recipe
+ */
+export interface RecipeResponse {
+  recipe: Recipe;
+}
+
+/**
+ * Request to create a new recipe
+ */
+export interface RecipeCreateRequest {
+  name: string;
+  description: string;
+  servings: number;
+  components: RecipeComponent[];
+  pictureLinks?: string[];
+}
+
+/**
+ * Request to update an existing recipe
+ */
+export interface RecipeUpdateRequest {
+  name?: string;
+  description?: string;
+  servings?: number;
+  components?: RecipeComponent[];
+  pictureLinks?: string[];
+}
+
+/**
+ * Response for recipe count
+ */
+export interface RecipeCountResponse {
+  count: number;
+}
+
+/**
  * GET /api/v1/recommendation/:id/components → { recipes: string[] }
  * (Python: {"recipes": [...]})
  */
@@ -59,6 +103,89 @@ export interface SimilarRecipesResponse {
 // ============================================================================
 // Source Types
 // ============================================================================
+
+/**
+ * Account ID type - UUID string for account identification
+ */
+export type AccID = string;
+
+/**
+ * Source types supported by the application
+ */
+export type SourceType = 'google-drive' | 'dropbox' | 'local';
+
+/**
+ * Sync status for account sources
+ */
+export type SourceSyncStatus = 'unknown' | 'synced' | 'syncing' | 'error';
+
+/**
+ * Configuration for a source
+ */
+export interface SourceConfig {
+  enabled: boolean;
+  autoSync?: boolean;
+  syncInterval?: number; // in seconds
+  [key: string]: unknown; // Allow additional type-specific config
+}
+
+/**
+ * Account-specific source from the backend
+ */
+export interface AccountSource {
+  id: string;
+  name: string;
+  type: SourceType;
+  accountId: AccID;
+  syncStatus: SourceSyncStatus;
+  lastSyncedAt?: string; // ISO date string
+  createdAt: string;
+  updatedAt: string;
+  config: SourceConfig;
+  needsReauth: boolean;
+  errorMessage?: string;
+}
+
+/**
+ * Response for listing all account sources
+ */
+export interface AccountSourceListResponse {
+  sources: AccountSource[];
+}
+
+/**
+ * Request to create a new account source
+ */
+export interface AccountSourceCreateRequest {
+  sourceId: string;
+  type: SourceType;
+  name: string;
+  config?: SourceConfig;
+}
+
+/**
+ * Response for a single account source
+ */
+export interface AccountSourceResponse {
+  source: AccountSource;
+}
+
+/**
+ * Request to update an account source
+ */
+export interface AccountSourceUpdateRequest {
+  name?: string;
+  config?: SourceConfig;
+}
+
+/**
+ * Response for sync status
+ */
+export interface SyncStatusResponse {
+  status: SourceSyncStatus;
+  lastSyncedAt?: string;
+  errorMessage?: string;
+}
 
 /**
  * Recipe Source from the backend (account-specific)
