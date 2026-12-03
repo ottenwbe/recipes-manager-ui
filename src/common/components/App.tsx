@@ -9,7 +9,6 @@ import { NotFoundPage } from './NotFoundPage';
 import { RecipeForm } from '../../features/recipes/RecipeForm';
 import { Recipes } from '../../features/recipes/Recipes';
 import { RandomRecipe } from '../../features/recipes/RandomRecipe';
-import { Sources } from './Sources';
 import { AppShell } from '../../components/AppShell';
 import { Account } from './Account';
 import { AuthProvider } from '../../context/AuthContext';
@@ -32,7 +31,7 @@ function App() {
                         <Route path="/my-recipes" element={<ProtectedRoute><MyRecipesPage /></ProtectedRoute>} />
                         <Route path="/add" element={<ProtectedRoute><RecipeForm /></ProtectedRoute>} />
                         <Route path="/rand" element={<RandomRecipe />} />
-                        <Route path="/src" element={<Sources />} />
+                        <Route path="/src" element={<Navigate to="/account/sources" replace />} />
                         <Route path="/account" element={<Account />} />
                         <Route path="/account/sources" element={<ProtectedRoute><AccountSourcesPage /></ProtectedRoute>} />
                         <Route path="/login" element={<PublicRoute redirectIfAuthenticated="/recipes"><LoginPage /></PublicRoute>} />
