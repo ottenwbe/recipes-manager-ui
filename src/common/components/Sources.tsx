@@ -30,7 +30,7 @@ function convertSources(sources: AccountSource[]): Record<string, RecipeSource> 
 }
 
 export function Sources(): React.JSX.Element {
-    const { isKeycloakEnabled } = useAuth();
+    const { isKeycloakEnabled, loading: authLoading } = useAuth();
 
     const [sources, setSources] = useState<Record<string, RecipeSource> | null>(null);
     const [loading, setLoading] = useState(true);
@@ -54,7 +54,7 @@ export function Sources(): React.JSX.Element {
     // Show deprecation notice - old Sources page will be replaced by AccountSourcesPage
     return (<div>
         <PageHeader pageName="Recipe Sources" />
-        {!isKeycloakEnabled() ? (
+        {!authLoading && !isKeycloakEnabled() ? (
             <p style={{ color: 'orange' }}>
                 <strong>Note:</strong> This page will be replaced by the new Account Sources page. 
                 Sources are now account-specific.

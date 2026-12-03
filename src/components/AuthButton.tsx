@@ -36,10 +36,11 @@ export function AuthButton({
   size = 'small',
   disabled = false,
 }: AuthButtonProps) {
-  const { isAuthenticated, isKeycloakEnabled, logout } = useAuth();
+  const { isAuthenticated, isKeycloakEnabled, loading, logout } = useAuth();
 
-  // In dev mode (Keycloak disabled), treat as authenticated
-  const showAuthenticated = !isKeycloakEnabled() || isAuthenticated();
+  // In dev mode (Keycloak disabled), treat as authenticated — but only once
+  // the status has loaded; while loading, never show as authenticated
+  const showAuthenticated = !loading && (!isKeycloakEnabled() || isAuthenticated());
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (onClick) {

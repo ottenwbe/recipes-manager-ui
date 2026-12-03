@@ -21,7 +21,7 @@ interface RecipeDialogProps {
 }
 
 export function RecipeDialog(props: RecipeDialogProps) {
-    const { isAuthenticated, isKeycloakEnabled, userId } = useAuth();
+    const { isAuthenticated, isKeycloakEnabled, userId, loading: authLoading } = useAuth();
     const [loading, setLoading] = useState(false);
     const [recipe, setRecipe] = useState<Recipe>(JSON.parse(JSON.stringify(props.recipe)));
     const [showAuthError, setShowAuthError] = useState(false);
@@ -35,6 +35,11 @@ export function RecipeDialog(props: RecipeDialogProps) {
     // Determine if user can edit this recipe
     // Same logic as RecipeMenu (per design doc Option D)
     const canEdit = (() => {
+        // Auth status not loaded yet: deny (never assume logged in while loading)
+        if (authLoading) {
+            return false;
+        }
+
         // Dev mode: allow all actions
         if (!isKeycloakEnabled()) {
             return true;

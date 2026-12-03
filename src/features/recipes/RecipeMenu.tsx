@@ -23,17 +23,23 @@ interface RecipeMenuProps {
 }
 
 export function RecipeMenu(props: RecipeMenuProps) {
-    const { isAuthenticated, isKeycloakEnabled, userId } = useAuth();
-    
+    const { isAuthenticated, isKeycloakEnabled, userId, loading: authLoading } = useAuth();
+
     // Determine if user can edit/delete this recipe
-    // 
+    //
     // Strategy (per design doc Option D):
+    // - While auth status is still loading: no edit/delete (safe default)
     // - Dev mode (Keycloak disabled): Allow all actions for testing
     // - Production mode without userId: Fall back to isAuthenticated() only
     //   (backend will enforce ownership anyway via JWT claims)
     // - Production mode with userId: Check if current user owns the recipe
     //
     const canEditOrDelete = (() => {
+        // Auth status not loaded yet: deny (never assume logged in while loading)
+        if (authLoading) {
+            return false;
+        }
+
         // Dev mode: allow all actions
         if (!isKeycloakEnabled()) {
             return true;

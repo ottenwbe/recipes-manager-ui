@@ -188,8 +188,9 @@ function DrawerList(props: { numRecipes: number }) {
 function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
     const [searchTerm, setSearchTerm] = useState("");
     const navigate = useNavigate();
-    const { isAuthenticated, isKeycloakEnabled } = useAuth();
-    const signedIn = isKeycloakEnabled() && isAuthenticated();
+    const { isAuthenticated, isKeycloakEnabled, loading } = useAuth();
+    // Only treat as signed in once the status has loaded (dev mode counts as signed in)
+    const signedIn = !loading && (!isKeycloakEnabled() || isAuthenticated());
 
     const handleSearchClick = () => {
         navigate({
