@@ -156,11 +156,16 @@ export function useAuth(): AuthContextType {
  */
 export function useRequireAuth(): { authenticated: boolean; loading: boolean } {
   const { isAuthenticated, loading, isKeycloakEnabled } = useAuth();
-  
+
+  // While the status is still loading, never report authenticated
+  if (loading) {
+    return { authenticated: false, loading: true };
+  }
+
   // In dev mode (Keycloak disabled), consider user authenticated
   if (!isKeycloakEnabled()) {
     return { authenticated: true, loading: false };
   }
-  
+
   return { authenticated: isAuthenticated(), loading };
 }

@@ -34,6 +34,7 @@ import { styled } from '@mui/material/styles';
 import { Footer } from '../common/components/Footer';
 import { getRecipeCount } from '../api/recipes';
 import { RecipeCountContext } from '../context/RecipeCountContext';
+import { useAuth } from '../context/AuthContext';
 import { ErrorNotificationProvider } from '../components/ErrorNotification';
 import { ApiErrorBoundary } from '../components/ApiErrorBoundary';
 import { AuthButton } from '../components/AuthButton';
@@ -186,6 +187,9 @@ function DrawerList(props: { numRecipes: number }) {
 function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
     const [searchTerm, setSearchTerm] = useState("");
     const navigate = useNavigate();
+    const { isAuthenticated, isKeycloakEnabled, loading } = useAuth();
+    // Only treat as signed in once the status has loaded (dev mode counts as signed in)
+    const signedIn = !loading && (!isKeycloakEnabled() || isAuthenticated());
 
     const handleSearchClick = () => {
         navigate({
