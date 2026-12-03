@@ -30,6 +30,7 @@ import {
 import { TextContextComponent } from '../common/context/TextContextProvider';
 import pkg from '../../package.json';
 import { AccountCircle } from '@mui/icons-material';
+import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
 import { Footer } from '../common/components/Footer';
 import { getRecipeCount } from '../api/recipes';
@@ -217,8 +218,10 @@ function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
                         </IconButton>}
                         <img src={logo} alt="Recipes Manager Logo" style={{ height: '32px', marginRight: '16px' }} />
                         <div style={{ flexGrow: 1, }} />
-                        <AuthStatusIndicator showChip={true} />
-                        <AuthButton />
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mr: 2 }}>
+                            <AuthStatusIndicator showChip={true} />
+                            <AuthButton />
+                        </Box>
                         <OutlinedInput
                             fullWidth
                             id="search-input"
