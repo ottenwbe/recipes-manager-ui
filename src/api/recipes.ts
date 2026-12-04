@@ -117,19 +117,28 @@ export async function getAllRecipes(): Promise<string[]> {
 }
 
 /**
- * Get recipe IDs owned by the authenticated user.
- * GET /api/v1/recipes/me → { recipes: string[] }
+ * Get the recipes owned by the authenticated user.
+ * GET /api/v1/recipes/me → bare JSON array of full Recipe objects
+ * (Go: c.JSON(200, recipes.ListByOwner(acc.ID)) — []*models.Recipe, not an envelope)
  * Requires authentication - only returns recipes belonging to the current user
  */
-export async function getMyRecipes(): Promise<string[]> {
+export async function getMyRecipes(): Promise<ApiRecipe[]> {
   try {
     const response = await authenticatedFetch(`${API_BASE_URL}/recipes/me`);
     if (response.status === 401 || response.status === 403) {
       // Not authenticated or not authorized
       return [];
     }
-    const data = await checkResponse<RecipesResponse>(response, validateRecipesResponse);
-    return data.recipes;
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => 'Unknown error');
+      throw new Error(`HTTP ${response.status}: ${errorText}`);
+    }
+    const data = (await response.json()) as unknown;
+    if (!Array.isArray(data)) {
+      throw new Error('Expected an array of recipes from /recipes/me');
+    }
+    data.forEach(validateRecipe);
+    return data as ApiRecipe[];
   } catch (error) {
     return handleApiError(error);
   }
@@ -252,15 +261,10 @@ export async function deleteRecipe(recipeId: string): Promise<void> {
 
 /**
  * Create a new recipe.
- * POST /api/v1/recipes → 200 on success with {id: string, accId: string}
+ * POST /api/v1/recipes → 201 with the full created Recipe object (including owner)
  * Requires authentication - recipe will be owned by the authenticated user
  */
-export interface CreateRecipeResponse {
-  id: string;
-  accId: string;
-}
-
-export async function createRecipe(recipe: Recipe): Promise<CreateRecipeResponse> {
+export async function createRecipe(recipe: Recipe): Promise<ApiRecipe> {
   try {
     const response = await authenticatedFetch(`${API_BASE_URL}/recipes`, {
       method: 'POST',
@@ -274,8 +278,10 @@ export async function createRecipe(recipe: Recipe): Promise<CreateRecipeResponse
       const errorText = await response.text().catch(() => 'Unknown error');
       throw new Error(`Failed to create recipe: HTTP ${response.status}: ${errorText}`);
     }
-    
-    return await response.json() as CreateRecipeResponse;
+
+    const data = (await response.json()) as unknown;
+    validateRecipe(data);
+    return data as ApiRecipe;
   } catch (error) {
     return handleApiError(error);
   }
@@ -307,18 +313,17 @@ export async function updateRecipe(recipeId: string, recipe: Recipe): Promise<vo
 
 /**
  * Get recipes by owner ID.
- * GET /api/v1/recipes?accId={ownerId} → { recipes: string[] }
- * Note: This endpoint may not exist in the backend yet - using search for now
+ * GET /api/v1/recipes?owner={ownerId} → { recipes: string[] }
+ * (Go backend query param is "owner", see OWNER const in recipes_api.go)
  */
 export async function getRecipesByOwner(ownerId: string): Promise<string[]> {
   try {
-    // Try the dedicated endpoint first
-    const response = await fetch(`${API_BASE_URL}/recipes?accId=${encodeURIComponent(ownerId)}`);
+    const response = await fetch(`${API_BASE_URL}/recipes?owner=${encodeURIComponent(ownerId)}`);
     if (response.ok) {
       const data = await checkResponse<RecipesResponse>(response, validateRecipesResponse);
       return data.recipes;
     }
-    // Fallback: this might not work if backend doesn't support filtering by accId
+    // Backend does not support filtering by owner: no results
     return [];
   } catch (error) {
     return handleApiError(error);
@@ -327,8 +332,8 @@ export async function getRecipesByOwner(ownerId: string): Promise<string[]> {
 
 /**
  * Check if a specific user is the owner of a recipe.
- * This compares the recipe's accId with the provided user's account ID.
- * 
+ * This compares the recipe's owner (json:"owner") with the provided user's account ID.
+ *
  * @param recipeId - The ID of the recipe to check
  * @param userId - The account ID of the user to check against
  * @returns Promise<boolean> - True if the user owns the recipe
@@ -336,19 +341,19 @@ export async function getRecipesByOwner(ownerId: string): Promise<string[]> {
 export async function isRecipeOwner(recipeId: string, userId: AccID | null): Promise<boolean> {
   try {
     const recipe = await getRecipeById(recipeId);
-    
+
     // If no userId provided (not authenticated), return false
     if (!userId) {
       return false;
     }
-    
+
     // If recipe has no owner (old recipes), return false
-    if (!recipe.accId) {
+    if (!recipe.owner) {
       return false;
     }
-    
+
     // Compare the recipe's owner with the user's account ID
-    return recipe.accId === userId;
+    return recipe.owner === userId;
   } catch (error) {
     console.error('Failed to check recipe ownership:', error);
     return false;

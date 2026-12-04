@@ -41,7 +41,8 @@ export function MyRecipesPage() {
       
       // In dev mode, getMyRecipes will return [] or handle gracefully
       const myRecipes = await getMyRecipes();
-      setRecipes(myRecipes);
+      // Backend returns full recipe objects — the page works with IDs
+      setRecipes(myRecipes.map((r) => r.id));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load your recipes');
     } finally {

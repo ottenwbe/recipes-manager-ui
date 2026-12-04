@@ -174,9 +174,9 @@ export function RecipeCard(props: RecipeCardProps) {
                     subheader={
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                             <span>Recipe</span>
-                            {recipe?.accId && (
+                            {recipe?.owner && (
                                 <Chip 
-                                    label={`AccID: ${recipe.accId}`} 
+                                    label={`Owner: ${recipe.owner}`} 
                                     size="small"
                                     variant="outlined"
                                     sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.5)' }}
@@ -232,7 +232,7 @@ export function RecipeCard(props: RecipeCardProps) {
                     onClose={handleClose} 
                     onFindSimilar={handleSimilar} 
                     onOpen={handleOpen} 
-                    recipeAccId={recipe?.accId}
+                    recipeOwner={recipe?.owner}
                     recipeId={recipe?.id}
                 />
             </Card></div>);

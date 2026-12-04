@@ -43,22 +43,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
    * Fetch the current authentication status from the backend.
    * 
    * The backend's /api/v1/auth/status endpoint returns:
-   * { keycloakEnabled: boolean, authenticated: boolean }
+   * { keycloakEnabled: boolean, authenticated: boolean, accountId?: string }
    */
   const fetchAuthStatus = useCallback(async () => {
     try {
       const authStatus = await getAuthStatus();
       setStatus(authStatus);
-      
-      // For now, we'll just use a placeholder for userId
-      // In the future, we can fetch user info from /api/v1/auth/me or similar
-      if (authStatus.authenticated) {
-        // This is a placeholder - we need to implement user info fetching
-        // setUserId(await getCurrentUserId());
-        // For now, userId remains null
-      } else {
-        setUserId(null);
-      }
+
+      // userId is the account ID reported by the backend auth status endpoint
+      setUserId(authStatus.authenticated ? (authStatus.accountId ?? null) : null);
     } catch (error) {
       console.error('Failed to fetch auth status:', error);
       // Unknown backend state must not be interpreted as authentication disabled.
