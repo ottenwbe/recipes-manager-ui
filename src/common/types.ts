@@ -11,11 +11,13 @@ export type { RecipeComponent, RecipesResponse, SimilarRecipesResponse } from '.
 
 // UI Recipe: API Recipe with optional id/pictureLink for not-yet-saved recipes
 import type { Recipe as ApiRecipe } from '../api/types';
-export interface Recipe extends Omit<ApiRecipe, 'id' | 'pictureLink' | 'accId'> {
+export interface Recipe extends Omit<ApiRecipe, 'id' | 'pictureLink' | 'owner' | 'ownerName'> {
   id?: RecipeId;
   pictureLink?: string[] | null;
-  /** Account ID of the owner - will be set by backend for authenticated users */
-  accId?: string;
+  /** Account ID (UUID) of the owner — set by backend for authenticated users (json:"owner") */
+  owner?: string;
+  /** Owner's name — set by backend (json:"ownerName") */
+  ownerName?: string;
 }
 
 // Ingredient = API RecipeComponent + optional UI-side id (used as React key)

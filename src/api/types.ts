@@ -28,8 +28,10 @@ export interface Recipe {
   servings: number;
   components: RecipeComponent[];
   pictureLink: string[];
-  /** Account ID of the owner - required for new recipes */
-  accId?: string;
+  /** Account ID (UUID) of the owner — Go model field `Owner` serializes as "owner" */
+  owner?: AccID;
+  /** Owner's name — Go model field `OwnerName` serializes as "ownerName" */
+  ownerName?: string;
 }
 
 // ============================================================================
@@ -45,12 +47,11 @@ export interface RecipesResponse {
 }
 
 /**
- * GET /api/v1/recipes/me → { recipes: Recipe[] }
- * Returns the authenticated user's recipes
+ * GET /api/v1/recipes/me → bare JSON array of full Recipe objects
+ * (Go: c.JSON(200, rAPI.recipes.ListByOwner(acc.ID)) — []*models.Recipe, not an envelope)
+ * Returns the authenticated user's recipes. Requires authentication.
  */
-export interface RecipeListResponse {
-  recipes: Recipe[];
-}
+export type MyRecipesResponse = Recipe[];
 
 /**
  * Response for a single recipe

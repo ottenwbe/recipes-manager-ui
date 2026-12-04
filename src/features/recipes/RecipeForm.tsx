@@ -39,7 +39,7 @@ export function RecipeForm(props: RecipeFormProps) {
     const [submitSuccess, setSubmitSuccess] = useState(false);
 
     const navigate = useNavigate();
-    const { refresh: refreshRecipeCount } = useRecipeCount();
+    const { refresh: refreshRecipeCount, refreshPersonal: refreshPersonalRecipeCount } = useRecipeCount();
 
     const handleSubmitStart = () => {
         setOpenDialog(true);
@@ -70,6 +70,7 @@ export function RecipeForm(props: RecipeFormProps) {
         .then(() => {
             props.onRecipesChange?.();
             refreshRecipeCount();
+            refreshPersonalRecipeCount();
         })
         .finally(() => setSubmitting(false));
         event.preventDefault();

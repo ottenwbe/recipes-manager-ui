@@ -17,6 +17,7 @@ import { LoginPage } from '../../pages/LoginPage';
 import { AccountSourcesPage } from '../../pages/AccountSourcesPage';
 import { OAuthCallbackPage } from '../../pages/OAuthCallbackPage';
 import { MyRecipesPage } from '../../pages/MyRecipesPage';
+import { NotAuthorizedPage } from '../../pages/NotAuthorizedPage';
 
 function App() {
     return (
@@ -36,6 +37,7 @@ function App() {
                         <Route path="/account/sources" element={<ProtectedRoute><AccountSourcesPage /></ProtectedRoute>} />
                         <Route path="/login" element={<PublicRoute redirectIfAuthenticated="/recipes"><LoginPage /></PublicRoute>} />
                         <Route path="/oauth-callback" element={<OAuthCallbackPage />} />
+                        <Route path="/401" element={<NotAuthorizedPage />} />
                         <Route path="/health" element={<div style={{ textAlign: 'center' }}>I am Up</div>} />
                         <Route path="*" element={<NotFoundPage />} />
                     </Routes>

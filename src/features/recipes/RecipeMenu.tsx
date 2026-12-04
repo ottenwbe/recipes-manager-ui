@@ -16,8 +16,8 @@ interface RecipeMenuProps {
     onFindSimilar: () => void;
     onListKeyDown: React.KeyboardEventHandler;
     onOpen: () => void;
-    /** Recipe's account ID (owner). If provided and userId is available, only owner can edit/delete. */
-    recipeAccId?: string;
+    /** Recipe's owner account ID (json:"owner"). If provided and userId is available, only owner can edit/delete. */
+    recipeOwner?: string;
     /** Recipe ID for ownership check */
     recipeId?: string | number;
 }
@@ -29,10 +29,10 @@ export function RecipeMenu(props: RecipeMenuProps) {
     //
     // Strategy (per design doc Option D):
     // - While auth status is still loading: no edit/delete (safe default)
-    // - Dev mode (Keycloak disabled): Allow all actions for testing
-    // - Production mode without userId: Fall back to isAuthenticated() only
-    //   (backend will enforce ownership anyway via JWT claims)
-    // - Production mode with userId: Check if current user owns the recipe
+    // - Dev mode (Keycloak disabled): allow all actions for testing
+    // - Production mode with userId + recipe owner: real owner comparison
+    // - Production mode without userId or without recipe owner:
+    //   fall back to authenticated check (backend enforces ownership via JWT → 403)
     //
     const canEditOrDelete = (() => {
         // Auth status not loaded yet: deny (never assume logged in while loading)
@@ -44,21 +44,21 @@ export function RecipeMenu(props: RecipeMenuProps) {
         if (!isKeycloakEnabled()) {
             return true;
         }
-        
+
         // Not authenticated: no edit/delete
         if (!isAuthenticated()) {
             return false;
         }
-        
-        // Authenticated but no userId available (backend doesn't expose /auth/me)
-        // OR no recipe owner info: fall back to authenticated check
-        // Backend will enforce actual ownership via JWT claims
-        if (!userId || !props.recipeAccId) {
+
+        // Authenticated but no userId available (e.g. older backend without
+        // accountId in /auth/status) OR no recipe owner info: fall back to
+        // authenticated check. Backend enforces actual ownership via JWT claims.
+        if (!userId || !props.recipeOwner) {
             return true;
         }
-        
+
         // Both userId and recipe owner available: check if they match
-        return userId === props.recipeAccId;
+        return userId === props.recipeOwner;
     })();
 
     return (

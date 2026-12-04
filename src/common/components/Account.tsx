@@ -41,7 +41,7 @@ export function Account() {
       const totalCount = await getRecipeCount();
       setTotalRecipeCount(totalCount);
       
-      // Get my recipes count
+      // Get my recipes count (backend returns full recipe objects)
       const myRecipes = await getMyRecipes();
       setMyRecipeCount(myRecipes.length);
     } catch (error) {
@@ -78,6 +78,11 @@ export function Account() {
               <Typography>
                 Account status: {status?.authenticated ? 'Authenticated' : 'Not authenticated'}
               </Typography>
+              {status?.authenticated && status?.accountId && (
+                <Typography sx={{ mt: 0.5 }}>
+                  Your AccID: <code>{status.accountId}</code>
+                </Typography>
+              )}
               
               {status?.authenticated && (
                 <Box sx={{ mt: 2 }}>
@@ -93,6 +98,9 @@ export function Account() {
                       )}
                       {myRecipeCount !== null && (
                         <Chip label={`My Recipes: ${myRecipeCount}`} color="primary" variant="outlined" />
+                      )}
+                      {status?.accountId && (
+                        <Chip label={`Your AccID: ${status.accountId}`} color="secondary" variant="outlined" />
                       )}
                     </Box>
                   )}

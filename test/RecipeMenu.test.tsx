@@ -14,7 +14,7 @@ import { AuthProvider } from '../src/context/AuthContext';
 // ============================================================================
 
 interface TestWrapperProps {
-  recipeAccId?: string;
+  recipeOwner?: string;
   recipeId?: string | number;
 }
 
@@ -22,7 +22,7 @@ interface TestWrapperProps {
  * Wrapper component that provides proper DOM structure for RecipeMenu
  */
 const RecipeMenuTestWrapper: React.FC<TestWrapperProps> = ({ 
-  recipeAccId, 
+  recipeOwner, 
   recipeId 
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
@@ -49,7 +49,7 @@ const RecipeMenuTestWrapper: React.FC<TestWrapperProps> = ({
           onFindSimilar={() => {}}
           onListKeyDown={() => {}}
           onOpen={() => {}}
-          recipeAccId={recipeAccId}
+          recipeOwner={recipeOwner}
           recipeId={recipeId}
           anchorEl={anchorEl}
         />
@@ -74,9 +74,9 @@ describe('RecipeMenu', () => {
     expect(screen.getByText('Menu')).toBeInTheDocument();
   });
 
-  it('should render with recipeAccId', () => {
+  it('should render with recipeOwner', () => {
     render(
-      <RecipeMenuTestWrapper recipeAccId="acc-123" recipeId="recipe-456" />
+      <RecipeMenuTestWrapper recipeOwner="acc-123" recipeId="recipe-456" />
     );
     
     expect(screen.getByText('Menu')).toBeInTheDocument();
@@ -100,7 +100,7 @@ describe('RecipeMenu - Permission Logic Tests', () => {
     isKeycloakEnabled: boolean,
     isAuthenticated: boolean,
     userId: string | null,
-    recipeAccId: string | undefined,
+    recipeOwner: string | undefined,
     expected: boolean
   ) => {
     // Simulate the logic from RecipeMenu
@@ -113,11 +113,11 @@ describe('RecipeMenu - Permission Logic Tests', () => {
         return false; // Not authenticated
       }
       
-      if (!userId || !recipeAccId) {
+      if (!userId || !recipeOwner) {
         return true; // Fallback to authenticated
       }
       
-      return userId === recipeAccId; // Owner check
+      return userId === recipeOwner; // Owner check
     })();
     
     expect(canEditOrDelete).toBe(expected);

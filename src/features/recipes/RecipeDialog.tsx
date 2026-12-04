@@ -50,15 +50,15 @@ export function RecipeDialog(props: RecipeDialogProps) {
             return false;
         }
         
-        // Authenticated but no userId available (backend doesn't expose /auth/me)
-        // OR no recipe owner info: fall back to authenticated check
-        // Backend will enforce actual ownership via JWT claims
-        if (!userId || !props.recipe.accId) {
+        // Authenticated but no userId available (e.g. older backend without
+        // accountId in /auth/status) OR no recipe owner info: fall back to
+        // authenticated check. Backend enforces actual ownership via JWT claims.
+        if (!userId || !props.recipe.owner) {
             return true;
         }
         
         // Both userId and recipe owner available: check if they match
-        return userId === props.recipe.accId;
+        return userId === props.recipe.owner;
     })();
 
     // Check auth when dialog opens and show error if user can't edit
@@ -105,6 +105,11 @@ export function RecipeDialog(props: RecipeDialogProps) {
                     <DialogContentText>
                         To edit the recipe, change the content and then submit the changes.
                     </DialogContentText>
+                    {props.recipe.ownerName && (
+                        <DialogContentText sx={{ mt: 1 }}>
+                            Owner: {props.recipe.ownerName}
+                        </DialogContentText>
+                    )}
                     <RecipeEdit 
                         disabled={loading || !canEdit} 
                         recipe={recipe} 
