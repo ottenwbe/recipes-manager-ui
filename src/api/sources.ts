@@ -71,7 +71,11 @@ export async function getAccountSources(): Promise<AccountSource[]> {
     if (response.status === 401 || response.status === 403) {
       throw new Error('Authentication required');
     }
-    const data = (await response.json()) as AccountSourceListResponse;
+    const data = (await response.json().catch(() => null)) as AccountSourceListResponse | null;
+    if (!data || !Array.isArray(data.sources)) {
+      // Malformed or empty response body - treat as no sources instead of crashing
+      return [];
+    }
     return data.sources;
   } catch (error) {
     return handleApiError(error);

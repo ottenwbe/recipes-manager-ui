@@ -36,7 +36,7 @@ import Box from '@mui/material/Box';
 import Tooltip from '@mui/material/Tooltip';
 import { styled } from '@mui/material/styles';
 import { Footer } from '../common/components/Footer';
-import { getRecipeCount } from '../api/recipes';
+import { getMyRecipes, getRecipeCount } from '../api/recipes';
 import { RecipeCountContext } from '../context/RecipeCountContext';
 import { useAuth } from '../context/AuthContext';
 import { ErrorNotificationProvider } from '../components/ErrorNotification';
@@ -48,7 +48,8 @@ const drawerWidth = 240;
 const Main = styled('main', { shouldForwardProp: (prop) => prop !== 'open' })<{ open: boolean }>(
     ({ theme, open }) => ({
         flexGrow: 1,
-        padding: theme.spacing(3),
+        // AppBar is fixed (64px tall) — keep content below it instead of hidden behind the header
+        padding: `${theme.spacing(8)} ${theme.spacing(3)} ${theme.spacing(3)} ${theme.spacing(3)}`,
         transition: theme.transitions.create('margin', {
             easing: theme.transitions.easing.sharp,
             duration: theme.transitions.duration.leavingScreen,
@@ -121,7 +122,7 @@ function DrawerHeader(props: { handleDrawerClose: () => void }) {
     );
 }
 
-function DrawerList(props: { numRecipes: number }) {
+function DrawerList(props: { numRecipes: number; personalNumRecipes: number }) {
     const selectedItem = (hashName: string) => {
         return window.location.hash === hashName;
     };
@@ -150,7 +151,7 @@ function DrawerList(props: { numRecipes: number }) {
                     <ListItemIcon>
                         <LocalDiningIcon style={{ color: '#505050' }} />
                     </ListItemIcon>
-                    <Badge badgeContent={props.numRecipes} color="secondary">
+                    <Badge badgeContent={props.personalNumRecipes} color="secondary">
                         <ListItemText primary="My Recipes      " />
                     </Badge>
                 </ListItemButton>
@@ -271,7 +272,7 @@ function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
     );
 }
 
-function AppDrawer(props: { open: boolean; numRecipes: number; onClose: () => void }) {
+function AppDrawer(props: { open: boolean; numRecipes: number; personalNumRecipes: number; onClose: () => void }) {
     return (
         <MuiDrawer
             variant="persistent"
@@ -289,7 +290,7 @@ function AppDrawer(props: { open: boolean; numRecipes: number; onClose: () => vo
         >
             <DrawerHeader handleDrawerClose={props.onClose} />
             <Divider />
-            <DrawerList numRecipes={props.numRecipes} />
+            <DrawerList numRecipes={props.numRecipes} personalNumRecipes={props.personalNumRecipes} />
         </MuiDrawer>
     );
 }
@@ -297,6 +298,7 @@ function AppDrawer(props: { open: boolean; numRecipes: number; onClose: () => vo
 export function AppShell({ children }: AppShellProps) {
     const [menuOpen, setMenuOpen] = useState(false);
     const [numRecipes, setNumRecipes] = useState(0);
+    const [personalNumRecipes, setPersonalNumRecipes] = useState(0);
 
     const fetchRecipeCount = useCallback(async () => {
         try {
@@ -308,10 +310,25 @@ export function AppShell({ children }: AppShellProps) {
         }
     }, []);
 
+    const fetchPersonalNumRecipes = useCallback(async () => {
+        try {
+            const myRecipes = await getMyRecipes();
+            setPersonalNumRecipes(myRecipes.length);
+        } catch (error) {
+            console.error('Failed to fetch personal recipe count:', error);
+            setPersonalNumRecipes(0);
+        }
+    }, []);
+
     // Fetch recipe count only once on mount
     useEffect(() => {
         fetchRecipeCount();
     }, [fetchRecipeCount]);
+
+    // Fetch personal recipe count only once on mount (badge on "My Recipes")
+    useEffect(() => {
+        fetchPersonalNumRecipes();
+    }, [fetchPersonalNumRecipes]);
 
     const handleDrawerOpen = useCallback(() => {
         setMenuOpen(true);
@@ -325,7 +342,7 @@ export function AppShell({ children }: AppShellProps) {
         <ThemeProvider theme={theme}>
             <ErrorNotificationProvider>
                 <RecipeCountContext.Provider value={{ count: numRecipes, refresh: fetchRecipeCount }}>
-                    <AppDrawer open={menuOpen} numRecipes={numRecipes} onClose={handleDrawerClose} />
+                    <AppDrawer open={menuOpen} numRecipes={numRecipes} personalNumRecipes={personalNumRecipes} onClose={handleDrawerClose} />
                     <AppHeader open={menuOpen} onDrawerOpen={handleDrawerOpen} />
                     <Container maxWidth="xl">
                         <Main open={menuOpen}>
