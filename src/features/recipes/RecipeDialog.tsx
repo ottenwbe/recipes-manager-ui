@@ -105,6 +105,11 @@ export function RecipeDialog(props: RecipeDialogProps) {
                     <DialogContentText>
                         To edit the recipe, change the content and then submit the changes.
                     </DialogContentText>
+                    {props.recipe.accId && (
+                        <DialogContentText sx={{ mt: 1 }}>
+                            Owner: {props.recipe.accId}
+                        </DialogContentText>
+                    )}
                     <RecipeEdit 
                         disabled={loading || !canEdit} 
                         recipe={recipe} 
