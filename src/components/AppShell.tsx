@@ -138,14 +138,6 @@ function DrawerList(props: { numRecipes: number }) {
                     <ListItemText primary="All Recipes" />
                 </ListItemButton>
             </NavLink>
-            <NavLink to="/recipes" style={{ color: '#505050', textDecoration: 'none' }}>
-                <ListItemButton key="All Recipes" selected={selectedItem('#/recipes')}>
-                    <ListItemIcon>
-                        <FormatListBulletedIcon style={{ color: '#505050' }} />
-                    </ListItemIcon>
-                    <ListItemText primary="All Recipes" />
-                </ListItemButton>
-            </NavLink>
             <NavLink to="/rand" style={{ color: '#505050', textDecoration: 'none' }}>
                 <ListItemButton key="Random Recipes" selected={selectedItem('#/rand')}>
                     <ListItemIcon>
