@@ -71,10 +71,12 @@ export function redirectToRegister(returnTo?: string): void {
  * 
  * DELETE /api/v1/accounts/me
  * Requires authentication.
+ * Returns the Keycloak issuer URL for logout redirection.
  * 
+ * @returns The Keycloak issuer URL to redirect to for logout
  * @throws Error if the deletion fails
  */
-export async function deleteAccount(): Promise<void> {
+export async function deleteAccount(): Promise<{ logoutUrl?: string }> {
   const response = await fetch(`${API_BASE_URL}/accounts/me`, {
     method: 'DELETE',
     credentials: 'include',
@@ -84,4 +86,9 @@ export async function deleteAccount(): Promise<void> {
     const errorText = await response.text().catch(() => 'Unknown error');
     throw new Error(`Failed to delete account: HTTP ${response.status}: ${errorText}`);
   }
+  
+  const data = await response.json().catch(() => ({})) as { message?: string; keycloakIssuer?: string };
+  return {
+    logoutUrl: data.keycloakIssuer ? `${data.keycloakIssuer}/protocol/openid-connect/logout?redirect_uri=${encodeURIComponent('http://localhost:3000')}` : undefined
+  };
 }

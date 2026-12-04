@@ -73,9 +73,15 @@ export function Account() {
     setDeleteError('');
     
     try {
-      await deleteAccount();
-      // After successful deletion, redirect to login
-      navigate('/login');
+      const result = await deleteAccount();
+      // Redirect to Keycloak logout to clear the Keycloak session
+      // This prevents automatic re-login when redirecting back
+      if (result.logoutUrl) {
+        window.location.href = result.logoutUrl;
+      } else {
+        // Fallback: redirect to login
+        navigate('/login');
+      }
     } catch (error) {
       setDeleteError(error instanceof Error ? error.message : 'Failed to delete account');
       setDeleteLoading(false);
