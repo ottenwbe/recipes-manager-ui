@@ -13,15 +13,15 @@ declare module '@mui/material/styles' {
 const lightPalette: ThemeOptions['palette'] = {
   mode: 'light',
   primary: {
-    main: '#1976d2',
-    light: '#42a5f5',
-    dark: '#1565c0',
+    main: '#2196f3',
+    light: '#64b5f6',
+    dark: '#1976d2',
     contrastText: '#ffffff',
   },
   secondary: {
-    main: '#9c27b0',
-    light: '#ba68c8',
-    dark: '#7b1fa2',
+    main: '#f50057',
+    light: '#ff4081',
+    dark: '#c51162',
     contrastText: '#ffffff',
   },
   tertiary: {

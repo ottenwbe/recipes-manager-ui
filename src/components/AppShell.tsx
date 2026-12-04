@@ -53,6 +53,7 @@ const Main = styled('main', { shouldForwardProp: (prop) => prop !== 'open' })<{ 
         flexGrow: 1,
         // AppBar is fixed (64px tall) — keep content below it instead of hidden behind the header
         padding: `${theme.spacing(8)} ${theme.spacing(3)} ${theme.spacing(3)} ${theme.spacing(3)}`,
+        backgroundColor: theme.palette.background.default,
         transition: theme.transitions.create('margin', {
             easing: theme.transitions.easing.sharp,
             duration: theme.transitions.duration.leavingScreen,
@@ -246,7 +247,7 @@ function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
                     />
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <ThemeToggle />
-                        <AuthButton />
+                        <AuthButton color='inherit' />
                         <Tooltip title={signedIn ? 'Account — signed in' : 'Account — signed out'}>
                             <IconButton
                                 component={NavLink}
