@@ -34,6 +34,7 @@ import { styled } from '@mui/material/styles';
 import { Footer } from '../common/components/Footer';
 import { getRecipeCount } from '../api/recipes';
 import { RecipeCountContext } from '../context/RecipeCountContext';
+import { useAuth } from '../context/AuthContext';
 import { ErrorNotificationProvider } from '../components/ErrorNotification';
 import { ApiErrorBoundary } from '../components/ApiErrorBoundary';
 import { AuthButton } from '../components/AuthButton';
@@ -124,16 +125,6 @@ function DrawerList(props: { numRecipes: number }) {
 
     return (
         <List>
-            <NavLink to="/my-recipes" style={{ color: '#505050', textDecoration: 'none' }}>
-                <ListItemButton key="My Recipes" selected={selectedItem('#/my-recipes')}>
-                    <ListItemIcon>
-                        <LocalDiningIcon style={{ color: '#505050' }} />
-                    </ListItemIcon>
-                    <Badge badgeContent={props.numRecipes} color="secondary">
-                        <ListItemText primary="My Recipes      " />
-                    </Badge>
-                </ListItemButton>
-            </NavLink>
             <NavLink to="/recipes" style={{ color: '#505050', textDecoration: 'none' }}>
                 <ListItemButton key="All Recipes" selected={selectedItem('#/recipes')}>
                     <ListItemIcon>
@@ -148,13 +139,23 @@ function DrawerList(props: { numRecipes: number }) {
                     <ListItemText primary="Random Recipes" />
                 </ListItemButton>
             </NavLink>
+            <Divider />
+            <NavLink to="/my-recipes" style={{ color: '#505050', textDecoration: 'none' }}>
+                <ListItemButton key="My Recipes" selected={selectedItem('#/my-recipes')}>
+                    <ListItemIcon>
+                        <LocalDiningIcon style={{ color: '#505050' }} />
+                    </ListItemIcon>
+                    <Badge badgeContent={props.numRecipes} color="secondary">
+                        <ListItemText primary="My Recipes      " />
+                    </Badge>
+                </ListItemButton>
+            </NavLink>
             <NavLink to="/add" style={{ color: '#505050', textDecoration: 'none' }}>
                 <ListItemButton key="Add Recipes" selected={selectedItem('#/add')}>
                     <ListItemIcon />
                     <ListItemText primary="Add Recipes" />
                 </ListItemButton>
             </NavLink>
-            <Divider />
             <NavLink to="/account/sources" style={{ color: '#505050', textDecoration: 'none' }}>
                 <ListItemButton key="MySources" selected={selectedItem('#/account/sources')}>
                     <ListItemIcon><StorageIcon style={{ color: '#505050' }} /></ListItemIcon>
@@ -177,7 +178,14 @@ function DrawerList(props: { numRecipes: number }) {
             <p />
             <Divider variant='middle' />
             <div style={{ textAlign: 'center' }} >
-                {pkg.version}
+                <a
+                    href="https://github.com/ottenwbe/recipes-manager-ui"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: '#505050', textDecoration: 'none' }}
+                >
+                    {pkg.version}
+                </a>
             </div>
         </List>
     );
@@ -186,6 +194,9 @@ function DrawerList(props: { numRecipes: number }) {
 function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
     const [searchTerm, setSearchTerm] = useState("");
     const navigate = useNavigate();
+    const { isAuthenticated, isKeycloakEnabled, loading } = useAuth();
+    // Only treat as signed in once the status has loaded (dev mode counts as signed in)
+    const signedIn = !loading && (!isKeycloakEnabled() || isAuthenticated());
 
     const handleSearchClick = () => {
         navigate({
@@ -218,7 +229,7 @@ function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
                         <img src={logo} alt="Recipes Manager Logo" style={{ height: '32px', marginRight: '16px' }} />
                         <div style={{ flexGrow: 1, }} />
                         <AuthStatusIndicator showChip={true} />
-                        <AuthButton />
+                        <AuthButton color={signedIn ? 'success' : 'primary'} />
                         <OutlinedInput
                             fullWidth
                             id="search-input"

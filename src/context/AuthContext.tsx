@@ -61,8 +61,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
     } catch (error) {
       console.error('Failed to fetch auth status:', error);
-      // In dev mode or if backend is down, assume no auth
-      setStatus({ keycloakEnabled: false, authenticated: false });
+      // Unknown backend state must not be interpreted as authentication disabled.
+      setStatus(null);
       setUserId(null);
     } finally {
       setLoading(false);
@@ -79,7 +79,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [status]);
 
   const isKeycloakEnabled = useCallback(() => {
-    return status?.keycloakEnabled === true;
+    return status?.keycloakEnabled !== false;
   }, [status]);
 
   /**
@@ -156,11 +156,16 @@ export function useAuth(): AuthContextType {
  */
 export function useRequireAuth(): { authenticated: boolean; loading: boolean } {
   const { isAuthenticated, loading, isKeycloakEnabled } = useAuth();
-  
+
+  // While the status is still loading, never report authenticated
+  if (loading) {
+    return { authenticated: false, loading: true };
+  }
+
   // In dev mode (Keycloak disabled), consider user authenticated
   if (!isKeycloakEnabled()) {
     return { authenticated: true, loading: false };
   }
-  
+
   return { authenticated: isAuthenticated(), loading };
 }

@@ -36,7 +36,7 @@ import type { AccountSource, SourceType } from '../api/types';
  * - Disconnect sources
  */
 export function AccountSourcesPage() {
-  const { isAuthenticated, isKeycloakEnabled } = useAuth();
+  const { isAuthenticated, isKeycloakEnabled, loading: authLoading } = useAuth();
   const [sources, setSources] = useState<AccountSource[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -159,6 +159,15 @@ export function AccountSourcesPage() {
       setError(err instanceof Error ? err.message : 'Failed to export recipes');
     }
   };
+
+  // While the auth status is loading, show a spinner instead of deciding
+  if (authLoading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   // In dev mode, show a helpful message
   if (!isKeycloakEnabled()) {

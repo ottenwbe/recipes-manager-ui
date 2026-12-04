@@ -5,9 +5,10 @@
  */
 
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '../src/context/AuthContext';
+import { ProtectedRoute } from '../src/components/ProtectedRoute';
 import { AuthButton } from '../src/components/AuthButton';
 import { AuthMenuItem } from '../src/components/AuthMenuItem';
 import { AuthStatusIndicator } from '../src/components/AuthStatusIndicator';
@@ -32,6 +33,42 @@ describe('AuthButton', () => {
     // Just check it renders a button
     const button = screen.getByRole('button');
     expect(button).toBeInTheDocument();
+  });
+});
+
+describe('ProtectedRoute auth status failures', () => {
+  it('does not expose protected content when auth status cannot be fetched', async () => {
+    const fetchDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'fetch');
+    Object.defineProperty(globalThis, 'fetch', {
+      configurable: true,
+      writable: true,
+      value: jest.fn().mockRejectedValue(new Error('backend unavailable')),
+    });
+    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    render(
+      <MemoryRouter initialEntries={['/private']}>
+        <AuthProvider>
+          <Routes>
+            <Route
+              path="/private"
+              element={<ProtectedRoute><div>Private content</div></ProtectedRoute>}
+            />
+            <Route path="/login" element={<div>Login required</div>} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => expect(screen.getByText('Login required')).toBeInTheDocument());
+    expect(screen.queryByText('Private content')).not.toBeInTheDocument();
+
+    if (fetchDescriptor) {
+      Object.defineProperty(globalThis, 'fetch', fetchDescriptor);
+    } else {
+      Reflect.deleteProperty(globalThis, 'fetch');
+    }
+    consoleSpy.mockRestore();
   });
 });
 
