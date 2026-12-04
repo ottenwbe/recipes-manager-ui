@@ -49,3 +49,18 @@ export function getKeycloakLoginUrl(returnTo?: string): string {
 export function redirectToLogin(returnTo?: string): void {
   window.location.href = getKeycloakLoginUrl(returnTo);
 }
+
+/**
+ * Build the Keycloak registration URL for the given (optional) return path.
+ */
+export function getKeycloakRegisterUrl(returnTo?: string): string {
+  const registerUrl = `${API_BASE_URL}/auth/keycloak/register`;
+  return returnTo ? `${registerUrl}?returnTo=${encodeURIComponent(returnTo)}` : registerUrl;
+}
+
+/**
+ * Redirect the current browser session to the Keycloak registration flow.
+ */
+export function redirectToRegister(returnTo?: string): void {
+  window.location.href = getKeycloakRegisterUrl(returnTo);
+}

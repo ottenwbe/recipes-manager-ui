@@ -15,6 +15,13 @@
 // Recipe Types (matches Go Recipe struct JSON serialization)
 // ============================================================================
 
+/**
+ * Recipe visibility levels
+ * - 'public': Visible to all authenticated users
+ * - 'private': Only visible to the owner
+ */
+export type RecipeVisibility = 'public' | 'private';
+
 export interface RecipeComponent {
   name: string;
   amount: number;
@@ -32,6 +39,8 @@ export interface Recipe {
   owner?: AccID;
   /** Owner's name — Go model field `OwnerName` serializes as "ownerName" */
   ownerName?: string;
+  /** Recipe visibility - Phase 2: public (default) or private */
+  visibility?: RecipeVisibility;
 }
 
 // ============================================================================
@@ -69,6 +78,8 @@ export interface RecipeCreateRequest {
   servings: number;
   components: RecipeComponent[];
   pictureLinks?: string[];
+  /** Visibility level for the recipe - defaults to 'public' */
+  visibility?: RecipeVisibility;
 }
 
 /**
@@ -80,6 +91,8 @@ export interface RecipeUpdateRequest {
   servings?: number;
   components?: RecipeComponent[];
   pictureLinks?: string[];
+  /** Visibility level for the recipe */
+  visibility?: RecipeVisibility;
 }
 
 /**

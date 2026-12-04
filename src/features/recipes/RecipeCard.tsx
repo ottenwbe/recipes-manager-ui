@@ -11,6 +11,8 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import LaunchIcon from '@mui/icons-material/Launch';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import UpdateIcon from '@mui/icons-material/Update';
+import PublicIcon from '@mui/icons-material/Public';
+import LockIcon from '@mui/icons-material/Lock';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { RecipeAlert } from './RecipeAlerts';
@@ -20,6 +22,7 @@ import { Ingredients } from './Ingredients';
 import { RecipeDescription } from './RecipeDescription';
 import { deleteRecipe, getRecipeById, getRecipePicture } from '../../api/recipes';
 import type { Recipe, RecipeId, RecipePicture } from '../../common/types';
+
 
 export interface RecipeCardProps {
     recipe: RecipeId;
@@ -179,6 +182,16 @@ export function RecipeCard(props: RecipeCardProps) {
                                     label={`Owner: ${recipe.ownerName}`} 
                                     size="small"
                                     variant="outlined"
+                                    sx={{ color: (theme) => theme.palette.getContrastText(theme.palette.primary.main), borderColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)' }}
+                                />
+                            )}
+                            {recipe?.visibility && (
+                                <Chip 
+                                    icon={recipe.visibility === 'private' ? <LockIcon fontSize="small" /> : <PublicIcon fontSize="small" />}
+                                    label={recipe.visibility === 'private' ? 'Private' : 'Public'}
+                                    size="small"
+                                    variant="outlined"
+                                    color={recipe.visibility === 'private' ? 'error' : 'success'}
                                     sx={{ color: (theme) => theme.palette.getContrastText(theme.palette.primary.main), borderColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)' }}
                                 />
                             )}
