@@ -5,7 +5,7 @@ import LocalDiningIcon from '@mui/icons-material/LocalDining';
 import CasinoIcon from '@mui/icons-material/Casino';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
 import MenuIcon from '@mui/icons-material/Menu';
-import RestaurantMenuIcon from '@mui/icons-material/RestaurantMenu';
+import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import SearchIcon from '@mui/icons-material/Search';
 import StorageIcon from '@mui/icons-material/Storage';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
@@ -42,7 +42,6 @@ import { useAuth } from '../context/AuthContext';
 import { ErrorNotificationProvider } from '../components/ErrorNotification';
 import { ApiErrorBoundary } from '../components/ApiErrorBoundary';
 import { AuthButton } from '../components/AuthButton';
-import { AuthStatusIndicator } from '../components/AuthStatusIndicator';
 
 const drawerWidth = 240;
 
@@ -132,7 +131,7 @@ function DrawerList(props: { numRecipes: number }) {
             <NavLink to="/recipes" style={{ color: '#505050', textDecoration: 'none' }}>
                 <ListItemButton key="All Recipes" selected={selectedItem('#/recipes')}>
                     <ListItemIcon>
-                        <RestaurantMenuIcon style={{ color: '#505050' }} />
+                        <FormatListBulletedIcon style={{ color: '#505050' }} />
                     </ListItemIcon>
                     <ListItemText primary="All Recipes" />
                 </ListItemButton>
@@ -230,8 +229,6 @@ function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
                         </IconButton>}
                         <img src={logo} alt="Recipes Manager Logo" style={{ height: '32px', marginRight: '16px' }} />
                         <div style={{ flexGrow: 1, }} />
-                        <AuthStatusIndicator showChip={true} />
-                        <AuthButton color={signedIn ? 'success' : 'primary'} />
                         <OutlinedInput
                             fullWidth
                             id="search-input"
