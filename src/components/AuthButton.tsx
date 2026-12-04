@@ -1,10 +1,12 @@
 import React from 'react';
 import Button from '@mui/material/Button';
+import LoginIcon from '@mui/icons-material/Login';
+import LogoutIcon from '@mui/icons-material/Logout';
 import { useAuth } from '../context/AuthContext';
 
 /**
  * AuthButton - A button that adapts based on authentication state
- * 
+ *
  * This component renders different content based on whether the user is authenticated.
  * Useful for showing Login/Logout buttons or other auth-dependent actions.
  */
@@ -29,9 +31,9 @@ export function AuthButton({
   unauthenticatedContent,
   defaultContent = true,
   onClick,
-  variant = 'contained',
+  variant = 'outlined',
   color = 'primary',
-  size = 'medium',
+  size = 'small',
   disabled = false,
 }: AuthButtonProps) {
   const { isAuthenticated, isKeycloakEnabled, loading, logout } = useAuth();
@@ -54,10 +56,17 @@ export function AuthButton({
   };
 
   let content: React.ReactNode;
+  let icon: React.ReactNode = null;
   if (authenticatedContent || unauthenticatedContent) {
     content = showAuthenticated ? authenticatedContent : unauthenticatedContent;
   } else if (defaultContent) {
-    content = showAuthenticated ? 'Logout' : 'Login';
+    if (showAuthenticated) {
+      content = 'Sign out';
+      icon = <LogoutIcon fontSize="small" />;
+    } else {
+      content = 'Sign in';
+      icon = <LoginIcon fontSize="small" />;
+    }
   } else {
     content = null;
   }
@@ -69,6 +78,13 @@ export function AuthButton({
       size={size}
       onClick={handleClick}
       disabled={disabled}
+      startIcon={icon ?? undefined}
+      sx={{
+        textTransform: 'none',
+        fontWeight: 600,
+        borderRadius: 2,
+        px: 1.5,
+      }}
     >
       {content}
     </Button>

@@ -2,8 +2,10 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import HomeIcon from '@mui/icons-material/Home';
 import LocalDiningIcon from '@mui/icons-material/LocalDining';
+import CasinoIcon from '@mui/icons-material/Casino';
+import AddCircleIcon from '@mui/icons-material/AddCircle';
 import MenuIcon from '@mui/icons-material/Menu';
-import RestaurantMenuIcon from '@mui/icons-material/RestaurantMenu';
+import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import SearchIcon from '@mui/icons-material/Search';
 import StorageIcon from '@mui/icons-material/Storage';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
@@ -30,6 +32,8 @@ import {
 import { TextContextComponent } from '../common/context/TextContextProvider';
 import pkg from '../../package.json';
 import { AccountCircle } from '@mui/icons-material';
+import Box from '@mui/material/Box';
+import Tooltip from '@mui/material/Tooltip';
 import { styled } from '@mui/material/styles';
 import { Footer } from '../common/components/Footer';
 import { getRecipeCount } from '../api/recipes';
@@ -38,7 +42,6 @@ import { useAuth } from '../context/AuthContext';
 import { ErrorNotificationProvider } from '../components/ErrorNotification';
 import { ApiErrorBoundary } from '../components/ApiErrorBoundary';
 import { AuthButton } from '../components/AuthButton';
-import { AuthStatusIndicator } from '../components/AuthStatusIndicator';
 
 const drawerWidth = 240;
 
@@ -128,14 +131,16 @@ function DrawerList(props: { numRecipes: number }) {
             <NavLink to="/recipes" style={{ color: '#505050', textDecoration: 'none' }}>
                 <ListItemButton key="All Recipes" selected={selectedItem('#/recipes')}>
                     <ListItemIcon>
-                        <RestaurantMenuIcon style={{ color: '#505050' }} />
+                        <FormatListBulletedIcon style={{ color: '#505050' }} />
                     </ListItemIcon>
                     <ListItemText primary="All Recipes" />
                 </ListItemButton>
             </NavLink>
             <NavLink to="/rand" style={{ color: '#505050', textDecoration: 'none' }}>
                 <ListItemButton key="Random Recipes" selected={selectedItem('#/rand')}>
-                    <ListItemIcon />
+                    <ListItemIcon>
+                        <CasinoIcon style={{ color: '#505050' }} />
+                    </ListItemIcon>
                     <ListItemText primary="Random Recipes" />
                 </ListItemButton>
             </NavLink>
@@ -152,7 +157,9 @@ function DrawerList(props: { numRecipes: number }) {
             </NavLink>
             <NavLink to="/add" style={{ color: '#505050', textDecoration: 'none' }}>
                 <ListItemButton key="Add Recipes" selected={selectedItem('#/add')}>
-                    <ListItemIcon />
+                    <ListItemIcon>
+                        <AddCircleIcon style={{ color: '#505050' }} />
+                    </ListItemIcon>
                     <ListItemText primary="Add Recipes" />
                 </ListItemButton>
             </NavLink>
@@ -167,12 +174,6 @@ function DrawerList(props: { numRecipes: number }) {
                 <ListItemButton key="News" selected={selectedItem('#/news')}>
                     <ListItemIcon><HomeIcon style={{ color: '#505050' }} /></ListItemIcon>
                     <ListItemText primary="News" />
-                </ListItemButton>
-            </NavLink>
-            <NavLink to="/account" style={{ color: '#505050', textDecoration: 'none' }}>
-                <ListItemButton key="Account" selected={selectedItem('#/account')}>
-                    <ListItemIcon><AccountCircle style={{ color: '#505050' }} /></ListItemIcon>
-                    <ListItemText primary="Account" />
                 </ListItemButton>
             </NavLink>
             <p />
@@ -228,22 +229,41 @@ function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
                         </IconButton>}
                         <img src={logo} alt="Recipes Manager Logo" style={{ height: '32px', marginRight: '16px' }} />
                         <div style={{ flexGrow: 1, }} />
-                        <AuthStatusIndicator showChip={true} />
-                        <AuthButton color={signedIn ? 'success' : 'primary'} />
                         <OutlinedInput
                             fullWidth
                             id="search-input"
                             placeholder="Search for recipes"
                             onChange={handleSearchTermChange}
                             onKeyDown={handleKeyDown}
+                            sx={{ mx: 2, backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 2,
+                                 '& fieldset': { border: 'none' }, color: 'inherit',
+                                 '& input::placeholder': { color: 'rgba(255,255,255,0.7)' } }}
                             endAdornment={
                                 <InputAdornment position="end">
-                                    <IconButton onClick={handleSearchClick}>
+                                    <IconButton onClick={handleSearchClick} sx={{ color: 'inherit' }}>
                                         <SearchIcon />
                                     </IconButton>
                                 </InputAdornment>
                             }
                         />
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <AuthButton />
+                            <Tooltip title={signedIn ? 'Account — signed in' : 'Account — signed out'}>
+                                <IconButton
+                                    component={NavLink}
+                                    to="/account"
+                                    aria-label="Account"
+                                    sx={{
+                                        color: signedIn ? 'success.light' : 'rgba(255,255,255,0.85)',
+                                        border: '1px solid',
+                                        borderColor: signedIn ? 'success.light' : 'rgba(255,255,255,0.4)',
+                                        borderRadius: '50%',
+                                    }}
+                                >
+                                    <AccountCircle />
+                                </IconButton>
+                            </Tooltip>
+                        </Box>
                     </Toolbar>
                 </StyledAppBar>
             </ThemeProvider>
