@@ -26,7 +26,8 @@ import { useCallback, useEffect, useState, useMemo } from 'react';
 import logo from '../assets/logo.svg';
 import {
     NavLink,
-    useNavigate
+    useNavigate,
+    useLocation
 } from "react-router-dom";
 import { TextContextComponent } from '../common/context/TextContextProvider';
 import pkg from '../../package.json';
@@ -114,14 +115,15 @@ function DrawerHeader(props: { handleDrawerClose: () => void }) {
 }
 
 function DrawerList(props: { numRecipes: number; personalNumRecipes: number }) {
-    const selectedItem = (hashName: string) => {
-        return window.location.hash === hashName;
+    const location = useLocation();
+    const selectedItem = (path: string) => {
+        return location.pathname === path;
     };
 
     return (
         <List sx={{ color: (theme) => theme.palette.text.primary }}>
             <NavLink to="/recipes" style={{ textDecoration: 'none', color: 'inherit' }}>
-                <ListItemButton key="All Recipes" selected={selectedItem('#/recipes')}>
+                <ListItemButton key="All Recipes" selected={selectedItem('/recipes')}>
                     <ListItemIcon>
                         <FormatListBulletedIcon />
                     </ListItemIcon>
@@ -129,7 +131,7 @@ function DrawerList(props: { numRecipes: number; personalNumRecipes: number }) {
                 </ListItemButton>
             </NavLink>
             <NavLink to="/rand" style={{ textDecoration: 'none', color: 'inherit' }}>
-                <ListItemButton key="Random Recipes" selected={selectedItem('#/rand')}>
+                <ListItemButton key="Random Recipes" selected={selectedItem('/rand')}>
                     <ListItemIcon>
                         <CasinoIcon />
                     </ListItemIcon>
@@ -138,7 +140,7 @@ function DrawerList(props: { numRecipes: number; personalNumRecipes: number }) {
             </NavLink>
             <Divider />
             <NavLink to="/my-recipes" style={{ textDecoration: 'none', color: 'inherit' }}>
-                <ListItemButton key="My Recipes" selected={selectedItem('#/my-recipes')}>
+                <ListItemButton key="My Recipes" selected={selectedItem('/my-recipes')}>
                     <ListItemIcon>
                         <LocalDiningIcon />
                     </ListItemIcon>
@@ -148,7 +150,7 @@ function DrawerList(props: { numRecipes: number; personalNumRecipes: number }) {
                 </ListItemButton>
             </NavLink>
             <NavLink to="/add" style={{ textDecoration: 'none', color: 'inherit' }}>
-                <ListItemButton key="Add Recipes" selected={selectedItem('#/add')}>
+                <ListItemButton key="Add Recipes" selected={selectedItem('/add')}>
                     <ListItemIcon>
                         <AddCircleIcon />
                     </ListItemIcon>
@@ -156,14 +158,14 @@ function DrawerList(props: { numRecipes: number; personalNumRecipes: number }) {
                 </ListItemButton>
             </NavLink>
             <NavLink to="/account/sources" style={{ textDecoration: 'none', color: 'inherit' }}>
-                <ListItemButton key="MySources" selected={selectedItem('#/account/sources')}>
+                <ListItemButton key="MySources" selected={selectedItem('/account/sources')}>
                     <ListItemIcon><StorageIcon /></ListItemIcon>
                     <ListItemText primary="My Recipe Sources" />
                 </ListItemButton>
             </NavLink>
             <Divider />
             <NavLink to="/news" style={{ textDecoration: 'none', color: 'inherit' }}>
-                <ListItemButton key="News" selected={selectedItem('#/news')}>
+                <ListItemButton key="News" selected={selectedItem('/news')}>
                     <ListItemIcon><HomeIcon /></ListItemIcon>
                     <ListItemText primary="News" />
                 </ListItemButton>
@@ -358,7 +360,7 @@ function AppShellInner({ children }: AppShellProps) {
 
     return (
         <ErrorNotificationProvider>
-            <RecipeCountContext.Provider value={{ count: numRecipes, refresh: fetchRecipeCount }}>
+            <RecipeCountContext.Provider value={{ count: numRecipes, personalCount: personalNumRecipes, refresh: fetchRecipeCount, refreshPersonal: fetchPersonalNumRecipes }}>
                 <AppDrawer open={menuOpen} numRecipes={numRecipes} personalNumRecipes={personalNumRecipes} onClose={handleDrawerClose} />
                 <AppHeader open={menuOpen} onDrawerOpen={handleDrawerOpen} />
                 <Container maxWidth="xl" sx={{ color: (theme) => theme.palette.text.primary }}>

@@ -56,12 +56,13 @@ export function Recipes(props: RecipesProps) {
     const [recipes, setRecipes] = React.useState<RecipeId[] | null>(null);
 
     const texts = useContext(TextContext);
-    const { refresh: refreshRecipeCount } = useRecipeCount();
+    const { refresh: refreshRecipeCount, refreshPersonal: refreshPersonalRecipeCount } = useRecipeCount();
 
     const handleDeleteRecipe = (removedID: RecipeId) => {
         // Notify both the legacy prop and the context
         props.onRecipesChange?.();
         refreshRecipeCount();
+        refreshPersonalRecipeCount();
 
         if (recipes === null) {
             return;

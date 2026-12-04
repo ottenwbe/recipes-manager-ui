@@ -10,12 +10,16 @@ import { createContext, useContext } from 'react';
 
 export interface RecipeCountContextValue {
   count: number;
+  personalCount: number;
   refresh: () => void;
+  refreshPersonal: () => void;
 }
 
 export const RecipeCountContext = createContext<RecipeCountContextValue>({
   count: 0,
+  personalCount: 0,
   refresh: () => {},
+  refreshPersonal: () => {},
 });
 
 export function useRecipeCount(): RecipeCountContextValue {
