@@ -76,16 +76,25 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [status]);
 
   /**
-   * Logout by redirecting to Keycloak logout
+   * Logout by calling the backend logout endpoint and redirecting to login
    */
-  const logout = useCallback((returnTo?: string) => {
+  const logout = useCallback(async (returnTo?: string) => {
     // Clear any local state
     setUserId(null);
     
-    // Redirect to Keycloak logout
-    const logoutUrl = `/api/v1/auth/keycloak/logout`;
-    const redirectUrl = returnTo ? `${logoutUrl}?returnTo=${encodeURIComponent(returnTo)}` : logoutUrl;
-    window.location.href = redirectUrl;
+    try {
+      // Call the backend logout endpoint to clear the token cookies
+      await fetch('/api/v1/auth/keycloak/logout', {
+        method: 'GET',
+        credentials: 'include',
+      });
+    } catch (error) {
+      console.error('Failed to logout:', error);
+    }
+    
+    // Redirect to login page (or specified returnTo)
+    const redirectPath = returnTo || '/login';
+    window.location.href = redirectPath;
   }, []);
 
   // Initial load

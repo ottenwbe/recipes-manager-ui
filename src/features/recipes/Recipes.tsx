@@ -23,7 +23,6 @@ class RequestedRecipes {
     }
 
     refreshAndisDifferent(search: string | null, similarTo: string | null, recipeID: string | undefined): boolean {
-        console.log("change stuff")
         const isDifferent = (search !== this.search) || (similarTo !== this.similarTo) || (recipeID !== this.recipeID);
         console.log('isDifferent: ' + isDifferent)
         console.log(this.search)
