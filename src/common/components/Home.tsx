@@ -15,7 +15,7 @@ export function Home() {
         return (<React.Fragment>
             <PageHeader pageName="Recipe News" />
             <Card sx={{ textAlign: 'center' }}>
-                <CardHeader title={textFromContext(texts, 'welcome')} subheader={textFromContext(texts, 'welcomesSub')} style={{ textAlign: 'center', backgroundColor: "#2196f3" }} />
+                <CardHeader title={textFromContext(texts, 'welcome')} subheader={textFromContext(texts, 'welcomesSub')} sx={{ textAlign: 'center', backgroundColor: (theme) => theme.palette.primary.main }} />
                 <CardContent>
                     <Paper />
 

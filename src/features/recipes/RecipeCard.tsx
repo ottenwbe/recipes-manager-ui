@@ -179,12 +179,12 @@ export function RecipeCard(props: RecipeCardProps) {
                                     label={`Owner: ${recipe.owner}`} 
                                     size="small"
                                     variant="outlined"
-                                    sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.5)' }}
+                                    sx={{ color: (theme) => theme.palette.getContrastText(theme.palette.primary.main), borderColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)' }}
                                 />
                             )}
                         </div>
                     }
-                    style={{ backgroundColor: "#2196f3" }}
+                    sx={{ backgroundColor: (theme) => theme.palette.primary.main }}
                     action={<div>
                         <IconButton onClick={handleOpen} aria-expanded={expanded} aria-label="Show more">
                             <LaunchIcon />
