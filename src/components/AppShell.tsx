@@ -124,16 +124,6 @@ function DrawerList(props: { numRecipes: number }) {
 
     return (
         <List>
-            <NavLink to="/my-recipes" style={{ color: '#505050', textDecoration: 'none' }}>
-                <ListItemButton key="My Recipes" selected={selectedItem('#/my-recipes')}>
-                    <ListItemIcon>
-                        <LocalDiningIcon style={{ color: '#505050' }} />
-                    </ListItemIcon>
-                    <Badge badgeContent={props.numRecipes} color="secondary">
-                        <ListItemText primary="My Recipes      " />
-                    </Badge>
-                </ListItemButton>
-            </NavLink>
             <NavLink to="/recipes" style={{ color: '#505050', textDecoration: 'none' }}>
                 <ListItemButton key="All Recipes" selected={selectedItem('#/recipes')}>
                     <ListItemIcon>
@@ -148,13 +138,23 @@ function DrawerList(props: { numRecipes: number }) {
                     <ListItemText primary="Random Recipes" />
                 </ListItemButton>
             </NavLink>
+            <Divider />
+            <NavLink to="/my-recipes" style={{ color: '#505050', textDecoration: 'none' }}>
+                <ListItemButton key="My Recipes" selected={selectedItem('#/my-recipes')}>
+                    <ListItemIcon>
+                        <LocalDiningIcon style={{ color: '#505050' }} />
+                    </ListItemIcon>
+                    <Badge badgeContent={props.numRecipes} color="secondary">
+                        <ListItemText primary="My Recipes      " />
+                    </Badge>
+                </ListItemButton>
+            </NavLink>
             <NavLink to="/add" style={{ color: '#505050', textDecoration: 'none' }}>
                 <ListItemButton key="Add Recipes" selected={selectedItem('#/add')}>
                     <ListItemIcon />
                     <ListItemText primary="Add Recipes" />
                 </ListItemButton>
             </NavLink>
-            <Divider />
             <NavLink to="/account/sources" style={{ color: '#505050', textDecoration: 'none' }}>
                 <ListItemButton key="MySources" selected={selectedItem('#/account/sources')}>
                     <ListItemIcon><StorageIcon style={{ color: '#505050' }} /></ListItemIcon>
