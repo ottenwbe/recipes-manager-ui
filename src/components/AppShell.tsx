@@ -222,7 +222,7 @@ function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
                         <img src={logo} alt="Recipes Manager Logo" style={{ height: '32px', marginRight: '16px' }} />
                         <div style={{ flexGrow: 1, }} />
                         <AuthStatusIndicator showChip={true} />
-                        <AuthButton />
+                        <AuthButton color={signedIn ? 'success' : 'primary'} />
                         <OutlinedInput
                             fullWidth
                             id="search-input"
