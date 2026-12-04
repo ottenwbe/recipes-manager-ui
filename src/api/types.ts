@@ -30,6 +30,8 @@ export interface Recipe {
   pictureLink: string[];
   /** Account ID (UUID) of the owner — Go model field `Owner` serializes as "owner" */
   owner?: AccID;
+  /** Owner's name — Go model field `OwnerName` serializes as "ownerName" */
+  ownerName?: string;
 }
 
 // ============================================================================

@@ -174,9 +174,9 @@ export function RecipeCard(props: RecipeCardProps) {
                     subheader={
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                             <span>Recipe</span>
-                            {recipe?.owner && (
+                            {recipe?.ownerName && (
                                 <Chip 
-                                    label={`Owner: ${recipe.owner}`} 
+                                    label={`Owner: ${recipe.ownerName}`} 
                                     size="small"
                                     variant="outlined"
                                     sx={{ color: (theme) => theme.palette.getContrastText(theme.palette.primary.main), borderColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)' }}
