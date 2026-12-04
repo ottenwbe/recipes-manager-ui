@@ -178,7 +178,14 @@ function DrawerList(props: { numRecipes: number }) {
             <p />
             <Divider variant='middle' />
             <div style={{ textAlign: 'center' }} >
-                {pkg.version}
+                <a
+                    href="https://github.com/ottenwbe/recipes-manager-ui"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: '#505050', textDecoration: 'none' }}
+                >
+                    {pkg.version}
+                </a>
             </div>
         </List>
     );
