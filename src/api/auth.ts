@@ -64,3 +64,24 @@ export function getKeycloakRegisterUrl(returnTo?: string): string {
 export function redirectToRegister(returnTo?: string): void {
   window.location.href = getKeycloakRegisterUrl(returnTo);
 }
+
+/**
+ * Delete the authenticated user's account and all their recipes.
+ * This is a permanent action that cannot be undone.
+ * 
+ * DELETE /api/v1/accounts/me
+ * Requires authentication.
+ * 
+ * @throws Error if the deletion fails
+ */
+export async function deleteAccount(): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/accounts/me`, {
+    method: 'DELETE',
+    credentials: 'include',
+  });
+  
+  if (!response.ok) {
+    const errorText = await response.text().catch(() => 'Unknown error');
+    throw new Error(`Failed to delete account: HTTP ${response.status}: ${errorText}`);
+  }
+}
