@@ -31,18 +31,15 @@ import {
 } from "react-router-dom";
 import { TextContextComponent } from '../common/context/TextContextProvider';
 import pkg from '../../package.json';
-import { AccountCircle } from '@mui/icons-material';
 import Box from '@mui/material/Box';
-import Tooltip from '@mui/material/Tooltip';
 import { styled } from '@mui/material/styles';
 import { Footer } from '../common/components/Footer';
 import { getMyRecipes, getRecipeCount } from '../api/recipes';
 import { RecipeCountContext } from '../context/RecipeCountContext';
-import { useAuth } from '../context/AuthContext';
 import { ErrorNotificationProvider } from '../components/ErrorNotification';
 import { ApiErrorBoundary } from '../components/ApiErrorBoundary';
-import { AuthButton } from '../components/AuthButton';
 import { ThemeToggle } from './ThemeToggle';
+import { UserMenu } from './UserMenu';
 import { ThemeProvider as AppThemeProvider, useAppTheme } from '../context/ThemeContext';
 import { getTheme } from '../theme';
 
@@ -190,9 +187,6 @@ function DrawerList(props: { numRecipes: number; personalNumRecipes: number }) {
 function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
     const [searchTerm, setSearchTerm] = useState("");
     const navigate = useNavigate();
-    const { isAuthenticated, isKeycloakEnabled, loading } = useAuth();
-    // Only treat as signed in once the status has loaded (dev mode counts as signed in)
-    const signedIn = !loading && (!isKeycloakEnabled() || isAuthenticated());
 
     const handleSearchClick = () => {
         navigate({
@@ -247,22 +241,7 @@ function AppHeader(props: { open: boolean; onDrawerOpen: () => void }) {
                     />
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <ThemeToggle />
-                        <AuthButton color='inherit' />
-                        <Tooltip title={signedIn ? 'Account — signed in' : 'Account — signed out'}>
-                            <IconButton
-                                component={NavLink}
-                                to="/account"
-                                aria-label="Account"
-                                sx={{
-                                    color: signedIn ? 'success.light' : (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.85)',
-                                    border: '1px solid',
-                                    borderColor: signedIn ? 'success.light' : (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)',
-                                    borderRadius: '50%',
-                                }}
-                            >
-                                <AccountCircle />
-                            </IconButton>
-                        </Tooltip>
+                        <UserMenu />
                     </Box>
                 </Toolbar>
             </StyledAppBar>

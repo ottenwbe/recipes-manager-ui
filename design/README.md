@@ -86,6 +86,14 @@ Comprehensive plan for implementing dark mode in the UI:
 - Testing plan and acceptance criteria
 - Migration strategy and rollback plan
 
+#### 6. [FEATURE_USER_MENU.md](./FEATURE_USER_MENU.md)
+Plan for replacing the header's Sign in/out button and account icon with a
+single user menu:
+- User icon opens a popup menu on click
+- Entries: Logout (Sign in when signed out) and My Account (opens `/account`)
+- Removal of the dedicated logout button from the header
+- Reuses the existing `AuthMenuItem` component; no backend changes
+
 ## Implementation Status
 
 ### ✅ Recently Completed (Access Control Feature)
