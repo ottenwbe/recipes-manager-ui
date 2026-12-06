@@ -77,7 +77,7 @@ export function RecipeForm(props: RecipeFormProps) {
         event.preventDefault();
     }
 
-    const { isAuthenticated, isKeycloakEnabled, loading } = useAuth();
+    const { isAuthenticated, loading } = useAuth();
 
     return (
         <React.Fragment>
@@ -89,12 +89,6 @@ export function RecipeForm(props: RecipeFormProps) {
                 <Chip
                     label="Checking authentication..."
                     color="default"
-                    sx={{ mb: 2 }}
-                />
-            ) : !isKeycloakEnabled() ? (
-                <Chip 
-                    label="Dev Mode: Recipe will be created without authentication"
-                    color="warning"
                     sx={{ mb: 2 }}
                 />
             ) : !isAuthenticated() ? (

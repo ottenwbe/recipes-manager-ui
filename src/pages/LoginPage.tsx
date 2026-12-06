@@ -14,14 +14,13 @@ import Stack from '@mui/material/Stack';
  * 
  * This page:
  * - Shows login and create account buttons that redirect to Keycloak
- * - In dev mode (Keycloak disabled), allows bypass
  * - Handles post-login redirect to the original destination
  * - Allows users to continuously decide between login and registration
  */
 export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { isAuthenticated, isKeycloakEnabled, loading } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
   
   const returnTo = searchParams.get('returnTo') || '/';
 
@@ -31,14 +30,6 @@ export function LoginPage() {
       navigate(returnTo, { replace: true });
     }
   }, [loading, isAuthenticated, navigate, returnTo]);
-
-  // In dev mode (Keycloak disabled), treat as authenticated
-  useEffect(() => {
-    if (!loading && !isKeycloakEnabled()) {
-      // Dev mode: simulate authentication
-      navigate(returnTo, { replace: true });
-    }
-  }, [loading, isKeycloakEnabled, navigate, returnTo]);
 
   const handleLogin = () => {
     redirectToLogin(returnTo);

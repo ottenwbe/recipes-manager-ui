@@ -27,9 +27,9 @@ import { AuthMenuItem } from './AuthMenuItem';
 export function UserMenu() {
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
     const navigate = useNavigate();
-    const { isAuthenticated, isKeycloakEnabled, loading } = useAuth();
-    // Only treat as signed in once the status has loaded (dev mode counts as signed in)
-    const signedIn = !loading && (!isKeycloakEnabled() || isAuthenticated());
+    const { isAuthenticated, loading } = useAuth();
+    // Only treat as signed in once the status has loaded
+    const signedIn = !loading && isAuthenticated();
 
     const handleOpen = useCallback((event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);

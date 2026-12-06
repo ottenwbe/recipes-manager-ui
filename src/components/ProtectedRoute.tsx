@@ -4,10 +4,8 @@ import { useAuth } from '../context/AuthContext';
 
 /**
  * ProtectedRoute - Only allows authenticated users to access the route.
- * 
- * If the user is not authenticated:
- * - In dev mode (Keycloak disabled): allows access (for testing)
- * - In production: redirects to login page
+ *
+ * If the user is not authenticated, redirects to the login page.
  * 
  * Usage:
  * ```typescript
@@ -21,17 +19,12 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const { isAuthenticated, isKeycloakEnabled, loading } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
   const location = useLocation();
 
   // If still loading auth status, show nothing (or a loading spinner)
   if (loading) {
     return null;
-  }
-
-  // In dev mode (Keycloak disabled), allow access
-  if (!isKeycloakEnabled()) {
-    return <>{children}</>;
   }
 
   // If not authenticated, redirect to login
@@ -66,16 +59,11 @@ export function PublicRoute({
   children, 
   redirectIfAuthenticated = '/',
 }: PublicRouteProps) {
-  const { isAuthenticated, isKeycloakEnabled, loading } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
 
   // If still loading auth status, show nothing
   if (loading) {
     return null;
-  }
-
-  // In dev mode (Keycloak disabled), allow access
-  if (!isKeycloakEnabled()) {
-    return <>{children}</>;
   }
 
   // If authenticated and redirect path is specified, redirect

@@ -1,5 +1,5 @@
 
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../src/common/components/App';
 
@@ -29,10 +29,27 @@ function startAt(path) {
   window.history.replaceState(null, '', `/#${path}`);
 }
 
-beforeEach(() => {
-  global.fetch = jest.fn().mockResolvedValue({
-    json: () => Promise.resolve(0),
+/**
+ * Mock the backend: authenticated session for /auth/status, bare number 0
+ * (recipe count) for everything else.
+ */
+function mockFetch({ authenticated = true } = {}) {
+  global.fetch = jest.fn((url) => {
+    if (String(url).includes('/auth/status')) {
+      return Promise.resolve({
+        json: () =>
+          Promise.resolve({ keycloakEnabled: true, authenticated, accountId: authenticated ? 'test-user' : null }),
+      });
+    }
+    return Promise.resolve({
+      json: () => Promise.resolve(0),
+      text: () => Promise.resolve('0'),
+    });
   });
+}
+
+beforeEach(() => {
+  mockFetch();
 });
 
 afterEach(() => {
@@ -66,4 +83,15 @@ it('navigates to search results when Enter is pressed', async () => {
   await user.keyboard('{Enter}');
 
   expect(window.location.hash).toBe('#/recipes?search=tomato');
+});
+
+it('redirects unauthenticated users from protected routes to the login page', async () => {
+  mockFetch({ authenticated: false });
+  startAt('/recipes/42');
+
+  render(<App />);
+
+  await waitFor(() => {
+    expect(window.location.hash).toBe('#/login?returnTo=%2Frecipes%2F42');
+  });
 });

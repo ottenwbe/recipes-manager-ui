@@ -11,8 +11,6 @@ interface AuthContextType {
   refresh: () => Promise<void>;
   /** Check if the user is authenticated */
   isAuthenticated: () => boolean;
-  /** Check if Keycloak is enabled in the backend */
-  isKeycloakEnabled: () => boolean;
   /** Get the current user's account ID (if authenticated) */
   userId: string | null;
   /** Force logout and redirect */
@@ -71,10 +69,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return status?.authenticated === true;
   }, [status]);
 
-  const isKeycloakEnabled = useCallback(() => {
-    return status?.keycloakEnabled !== false;
-  }, [status]);
-
   /**
    * Logout by calling the backend logout endpoint and redirecting to login
    */
@@ -118,7 +112,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     loading,
     refresh,
     isAuthenticated,
-    isKeycloakEnabled,
     userId,
     logout,
   };
@@ -135,7 +128,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
  * 
  * Usage:
  * ```typescript
- * const { isAuthenticated, isKeycloakEnabled, logout } = useAuth();
+ * const { isAuthenticated, logout } = useAuth();
  * 
  * if (isAuthenticated()) {
  *   // User is logged in
@@ -157,16 +150,11 @@ export function useAuth(): AuthContextType {
  * redirects to login if not. Useful for components that require auth.
  */
 export function useRequireAuth(): { authenticated: boolean; loading: boolean } {
-  const { isAuthenticated, loading, isKeycloakEnabled } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
 
   // While the status is still loading, never report authenticated
   if (loading) {
     return { authenticated: false, loading: true };
-  }
-
-  // In dev mode (Keycloak disabled), consider user authenticated
-  if (!isKeycloakEnabled()) {
-    return { authenticated: true, loading: false };
   }
 
   return { authenticated: isAuthenticated(), loading };

@@ -47,9 +47,8 @@ Facts relevant to this feature:
   (protected route, `src/common/components/App.tsx`).
 - `useAuth().logout(returnTo?)` clears local state, calls
   `GET /api/v1/auth/keycloak/logout`, then redirects to `/login`.
-- Signed-in state is computed as
-  `!loading && (!isKeycloakEnabled() || isAuthenticated())` (dev mode with
-  Keycloak disabled counts as signed in).
+- Signed-in state is computed as `!loading && isAuthenticated()` —
+  authentication is always required; there is no dev-mode bypass.
 
 ## Dependencies
 
@@ -139,8 +138,8 @@ import { AuthMenuItem } from './AuthMenuItem';
 export function UserMenu() {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const navigate = useNavigate();
-    const { isAuthenticated, isKeycloakEnabled, loading } = useAuth();
-    const signedIn = !loading && (!isKeycloakEnabled() || isAuthenticated());
+    const { isAuthenticated, loading } = useAuth();
+    const signedIn = !loading && isAuthenticated();
 
     const handleOpen = useCallback((event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
@@ -198,8 +197,8 @@ export default UserMenu;
 
 Notes:
 
-- The signed-in computation mirrors the existing header logic exactly, so
-  dev mode (Keycloak disabled) keeps working as signed in.
+- The signed-in computation mirrors the header logic exactly; authentication
+  is always required (the former dev-mode bypass was removed).
 - `AuthMenuItem` handles the `logout()` / `redirectToLogin()` dispatch and
   the menu item's own `onClick` closes the menu via the `Menu`'s `onClose`
   (selection does not need an explicit close call).
@@ -340,3 +339,4 @@ No database or backend state is affected by rollback.
 | 1.0 | 2026-12-06 | Vibe | Initial design |
 | 1.1 | 2026-12-06 | Vibe | Implemented; test plan adjusted (jsdom ≥ 21 blocks `window.location` stubbing — logout test asserts the endpoint call instead) |
 | 1.2 | 2026-12-06 | Vibe | Menu entry order: "My Account" first, "Logout"/"Sign in" second |
+| 1.3 | 2026-12-06 | Vibe | Removed dev-mode (Keycloak-disabled) support: signed-in state is now purely `!loading && isAuthenticated()` |
