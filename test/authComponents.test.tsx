@@ -1,7 +1,7 @@
 /**
  * Unit tests for auth-aware components
  *
- * Tests AuthButton, AuthMenuItem, AuthStatusIndicator, ApiErrorBoundary, ErrorNotification
+ * Tests AuthMenuItem, AuthStatusIndicator, ApiErrorBoundary, ErrorNotification
  */
 
 import React from 'react';
@@ -9,7 +9,6 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '../src/context/AuthContext';
 import { ProtectedRoute } from '../src/components/ProtectedRoute';
-import { AuthButton } from '../src/components/AuthButton';
 import { AuthMenuItem } from '../src/components/AuthMenuItem';
 import { AuthStatusIndicator } from '../src/components/AuthStatusIndicator';
 import { ApiErrorBoundary } from '../src/components/ApiErrorBoundary';
@@ -19,22 +18,6 @@ import MenuList from '@mui/material/MenuList';
 // ============================================================================
 // Tests
 // ============================================================================
-
-describe('AuthButton', () => {
-  it('should render without errors', () => {
-    render(
-      <MemoryRouter>
-        <AuthProvider>
-          <AuthButton />
-        </AuthProvider>
-      </MemoryRouter>
-    );
-    
-    // Just check it renders a button
-    const button = screen.getByRole('button');
-    expect(button).toBeInTheDocument();
-  });
-});
 
 describe('ProtectedRoute auth status failures', () => {
   it('does not expose protected content when auth status cannot be fetched', async () => {

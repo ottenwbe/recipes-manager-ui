@@ -21,7 +21,7 @@ interface RecipeDialogProps {
 }
 
 export function RecipeDialog(props: RecipeDialogProps) {
-    const { isAuthenticated, isKeycloakEnabled, userId, loading: authLoading } = useAuth();
+    const { isAuthenticated, userId, loading: authLoading } = useAuth();
     const [loading, setLoading] = useState(false);
     const [recipe, setRecipe] = useState<Recipe>(JSON.parse(JSON.stringify(props.recipe)));
     const [showAuthError, setShowAuthError] = useState(false);
@@ -40,11 +40,6 @@ export function RecipeDialog(props: RecipeDialogProps) {
             return false;
         }
 
-        // Dev mode: allow all actions
-        if (!isKeycloakEnabled()) {
-            return true;
-        }
-        
         // Not authenticated: no edit
         if (!isAuthenticated()) {
             return false;

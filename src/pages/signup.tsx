@@ -15,14 +15,13 @@ import Stack from '@mui/material/Stack';
  * This page:
  * - Shows a sign up button that redirects to Keycloak registration
  * - Shows a login button for existing users
- * - In dev mode (Keycloak disabled), allows bypass (simulates authentication)
  * - Handles post-registration redirect to the original destination
  * - Does NOT show header, menu, or footer (public route)
  */
 export function SignUpPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { isAuthenticated, isKeycloakEnabled, loading } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
   
   const returnTo = searchParams.get('returnTo') || '/';
 
@@ -32,14 +31,6 @@ export function SignUpPage() {
       navigate(returnTo, { replace: true });
     }
   }, [loading, isAuthenticated, navigate, returnTo]);
-
-  // In dev mode (Keycloak disabled), treat as authenticated
-  useEffect(() => {
-    if (!loading && !isKeycloakEnabled()) {
-      // Dev mode: simulate authentication
-      navigate(returnTo, { replace: true });
-    }
-  }, [loading, isKeycloakEnabled, navigate, returnTo]);
 
   const handleRegister = () => {
     redirectToRegister(returnTo);

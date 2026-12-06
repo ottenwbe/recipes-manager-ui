@@ -36,7 +36,7 @@ import type { AccountSource, SourceType } from '../api/types';
  * - Disconnect sources
  */
 export function AccountSourcesPage() {
-  const { isAuthenticated, isKeycloakEnabled, loading: authLoading } = useAuth();
+  const { isAuthenticated, loading: authLoading } = useAuth();
   const [sources, setSources] = useState<AccountSource[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -165,17 +165,6 @@ export function AccountSourcesPage() {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
         <CircularProgress />
-      </Box>
-    );
-  }
-
-  // In dev mode, show a helpful message
-  if (!isKeycloakEnabled()) {
-    return (
-      <Box sx={{ padding: 2 }}>
-        <Alert severity="info">
-          Authentication is disabled in development mode. Sources are not available.
-        </Alert>
       </Box>
     );
   }

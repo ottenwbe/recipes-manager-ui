@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { getAccountSources } from '../../api/sources';
 import { Source } from './Source';
 import { PageHeader } from './PageHeader';
-import { useAuth } from '../../context/AuthContext';
 import type { AccountSource } from '../../api/types';
 import type { RecipeSource } from '../types';
 
@@ -30,15 +29,12 @@ function convertSources(sources: AccountSource[]): Record<string, RecipeSource> 
 }
 
 export function Sources(): React.JSX.Element {
-    const { isKeycloakEnabled, loading: authLoading } = useAuth();
-
     const [sources, setSources] = useState<Record<string, RecipeSource> | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        // In dev mode or if not authenticated, try to load sources anyway
-        // The API will return empty if not authenticated
+        // Try to load sources; the API returns empty if not authenticated
         setLoading(true);
         getAccountSources()
             .then((accountSources: AccountSource[]) => {
@@ -54,12 +50,10 @@ export function Sources(): React.JSX.Element {
     // Show deprecation notice - old Sources page will be replaced by AccountSourcesPage
     return (<div>
         <PageHeader pageName="Recipe Sources" />
-        {!authLoading && !isKeycloakEnabled() ? (
-            <p style={{ color: 'orange' }}>
-                <strong>Note:</strong> This page will be replaced by the new Account Sources page. 
-                Sources are now account-specific.
-            </p>
-        ) : null}
+        <p style={{ color: 'orange' }}>
+            <strong>Note:</strong> This page will be replaced by the new Account Sources page. 
+            Sources are now account-specific.
+        </p>
         {loading ? (
             <p>Loading sources...</p>
         ) : error ? (

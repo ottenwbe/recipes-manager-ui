@@ -3,7 +3,6 @@ import Chip from '@mui/material/Chip';
 import Tooltip from '@mui/material/Tooltip';
 import LoginIcon from '@mui/icons-material/Login';
 import LogoutIcon from '@mui/icons-material/Logout';
-import CodeIcon from '@mui/icons-material/Code';
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 
 /**
@@ -20,21 +19,17 @@ interface AuthStatusIndicatorProps {
 }
 
 export function AuthStatusIndicator({ showChip = true, tooltip }: AuthStatusIndicatorProps) {
-  const { isAuthenticated, isKeycloakEnabled, loading } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
 
   if (!showChip) {
     return null;
   }
 
-  const signedIn = isKeycloakEnabled() && isAuthenticated();
-  const devMode = !isKeycloakEnabled();
+  const signedIn = isAuthenticated();
 
   const getStatusText = () => {
     if (loading) {
       return 'Loading...';
-    }
-    if (devMode) {
-      return 'Dev Mode';
     }
     return signedIn ? 'Signed in' : 'Signed out';
   };
@@ -42,9 +37,6 @@ export function AuthStatusIndicator({ showChip = true, tooltip }: AuthStatusIndi
   const getIcon = () => {
     if (loading) {
       return <HourglassEmptyIcon />;
-    }
-    if (devMode) {
-      return <CodeIcon />;
     }
     return signedIn ? <LogoutIcon /> : <LoginIcon />;
   };
@@ -59,7 +51,7 @@ export function AuthStatusIndicator({ showChip = true, tooltip }: AuthStatusIndi
         label={statusText}
         size="small"
         variant={signedIn ? 'filled' : 'outlined'}
-        color={signedIn ? 'success' : devMode ? 'default' : 'warning'}
+        color={signedIn ? 'success' : 'warning'}
         sx={{
           fontWeight: 500,
           '& .MuiChip-icon': { fontSize: 16 },
