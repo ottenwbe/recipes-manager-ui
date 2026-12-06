@@ -1,21 +1,46 @@
 # UI Design Documents
 
-This folder contains design documents for UI adaptations required by backend changes to the Recipes Manager application.
+This folder contains design documents for the Recipes Manager UI, including UI adaptations for backend changes and new feature implementations.
 
 ## Background
 
-The backend has undergone significant architectural changes:
+The Recipes Manager application has undergone significant architectural changes:
 
 1. **Recipe Ownership**: Every recipe now belongs to an authenticated account
 2. **Account-Specific Sources**: External recipe sources (like Google Drive) now belong to individual accounts, not the entire system
+3. **Access Control**: Restricted access to authenticated users only, with public/private recipe visibility
 
 These changes require corresponding UI adaptations to:
-- Handle authentication requirements for recipe mutations
-- Display ownership information
+- Handle authentication requirements for all operations
+- Display ownership and visibility information
 - Manage per-account source connections
 - Provide appropriate user feedback and error handling
 
+## Quick Start
+
+**Start here:** [QUICK_START.md](./QUICK_START.md)
+
+This comprehensive overview document covers:
+- ✅ Project overview and technology stack
+- ✅ All core requirements (R1-R5)
+- ✅ Detailed feature descriptions
+- ✅ Architectural concepts and patterns
+- ✅ Complete implementation plans with timelines
+- ✅ Documentation structure and navigation
+
 ## Design Documents
+
+### Overview & Master Documents
+
+#### 1. [QUICK_START.md](./QUICK_START.md) ⭐ **START HERE**
+Comprehensive overview of all requirements, features, concepts, and implementation plans. This is the master document that ties everything together.
+
+#### 2. [FEATURE_ACCESS_CONTROL.md](./FEATURE_ACCESS_CONTROL.md) ⭐ **NEW**
+Detailed design for the access control system:
+- Authentication-required access (Phase 1)
+- Recipe visibility (Public/Private) (Phase 2)
+- Ownership validation
+- Backend and frontend implementation plans
 
 ### Backend Adaptation Documents
 
@@ -61,16 +86,37 @@ Comprehensive plan for implementing dark mode in the UI:
 - Testing plan and acceptance criteria
 - Migration strategy and rollback plan
 
-## Implementation Priority
+## Implementation Status
 
-### Backend Adaptation Priority
+### ✅ Recently Completed (Access Control Feature)
+
+The following features have been **fully implemented** and are documented in [FEATURE_ACCESS_CONTROL.md](./FEATURE_ACCESS_CONTROL.md):
+
+1. **R1: Authentication-Required Access** (Phase 1)
+   - All routes except `/login`, `/signup`, `/oauth-callback`, `/401`, `/health` require authentication
+   - ProtectedRoute and PublicRoute components updated
+   - App.tsx routing structure modified
+   - SignUpPage created to match LoginPage pattern
+   - ✅ **Status: Complete and tested**
+
+2. **R3: Recipe Visibility** (Phase 2)
+   - Backend: Visibility enum, field added to Recipe model
+   - Backend: Database queries filter by visibility
+   - Backend: Ownership validation on all mutations
+   - Frontend: Visibility field added to Recipe type
+   - Frontend: Visibility toggle in RecipeForm
+   - ✅ **Status: Complete and tested**
+
+### 📋 Implementation Priority
+
+#### Backend Adaptation Priority
 1. **High Priority**: Authentication integration and protected routes
 2. **High Priority**: API client updates for new endpoints
 3. **Medium Priority**: Recipe ownership UI (owner display, edit/delete restrictions)
 4. **Medium Priority**: Account sources management UI
 5. **Low Priority**: Enhanced features (recipe sharing, source statistics)
 
-### Frontend Feature Priority
+#### Frontend Feature Priority
 1. **High Priority**: Dark mode implementation (user experience enhancement)
 2. **Medium Priority**: Theme persistence and system preference detection
 3. **Medium Priority**: Component color updates for theme consistency

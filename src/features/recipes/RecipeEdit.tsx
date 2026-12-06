@@ -4,10 +4,16 @@ import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import TextField from '@mui/material/TextField';
 import DeleteIcon from '@mui/icons-material/Delete';
+import FormControl from '@mui/material/FormControl';
+import FormLabel from '@mui/material/FormLabel';
+import RadioGroup from '@mui/material/RadioGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Radio from '@mui/material/Radio';
 import React, { useContext } from 'react';
 import { TextContext } from '../../common/context/TextContext';
 import { textFromContext } from '../../common/context/TextContextProvider';
 import type { Ingredient, Recipe } from '../../common/types';
+import type { RecipeVisibility } from '../../api/types';
 
 interface IngredientsEditProps {
     disabled?: boolean;
@@ -203,6 +209,11 @@ export function RecipeEdit(props: RecipeEditProps) {
         event.preventDefault()
     }
 
+    const handleVisibilityChange = (_event: React.ChangeEvent<HTMLInputElement>, value: string) => {
+        editableRecipe.visibility = value as RecipeVisibility;
+        props.onChange({ ...editableRecipe });
+    }
+
     return (
         <Box>
             <Box sx={{ width: '50%' }}>
@@ -251,5 +262,19 @@ export function RecipeEdit(props: RecipeEditProps) {
                     onChange={handleChange}
                 />
             </div>
+            <p />
+            <FormControl disabled={props.disabled}>
+                <FormLabel id="visibility-radio-group-label">Visibility</FormLabel>
+                <RadioGroup
+                    row
+                    aria-labelledby="visibility-radio-group-label"
+                    name="visibility"
+                    value={editableRecipe.visibility || 'public'}
+                    onChange={handleVisibilityChange}
+                >
+                    <FormControlLabel value="public" control={<Radio />} label="Public (visible to all authenticated users)" />
+                    <FormControlLabel value="private" control={<Radio />} label="Private (only visible to you)" />
+                </RadioGroup>
+            </FormControl>
         </Box>);
 }

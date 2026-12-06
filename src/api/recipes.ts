@@ -104,11 +104,20 @@ async function checkResponse<T>(response: Response, validator?: (data: unknown) 
 /**
  * Get all recipe IDs.
  * GET /api/v1/recipes → { recipes: string[] }
- * Note: Public endpoint - returns all recipes regardless of ownership
+ * Phase 1: Requires authentication
  */
 export async function getAllRecipes(): Promise<string[]> {
   try {
-    const response = await fetch(`${API_BASE_URL}/recipes`);
+    const response = await authenticatedFetch(`${API_BASE_URL}/recipes`);
+    
+    // Handle 401/403 errors - redirect to login
+    if (response.status === 401 || response.status === 403) {
+      // Import here to avoid circular dependency
+      const { redirectToLogin } = await import('./auth');
+      redirectToLogin();
+      return [];
+    }
+    
     const data = await checkResponse<RecipesResponse>(response, validateRecipesResponse);
     return data.recipes;
   } catch (error) {
@@ -147,6 +156,7 @@ export async function getMyRecipes(): Promise<ApiRecipe[]> {
 /**
  * Search recipes by name and/or description.
  * GET /api/v1/recipes?name=...&description=... → { recipes: string[] }
+ * Phase 1: Requires authentication
  */
 export async function searchRecipes(params: RecipeSearchParams): Promise<string[]> {
   const queryParams = new URLSearchParams();
@@ -162,7 +172,15 @@ export async function searchRecipes(params: RecipeSearchParams): Promise<string[
   const url = `${API_BASE_URL}/recipes${queryString ? `?${queryString}` : ''}`;
 
   try {
-    const response = await fetch(url);
+    const response = await authenticatedFetch(url);
+    
+    // Handle 401/403 errors - redirect to login
+    if (response.status === 401 || response.status === 403) {
+      const { redirectToLogin } = await import('./auth');
+      redirectToLogin();
+      return [];
+    }
+    
     const data = await checkResponse<RecipesResponse>(response, validateRecipesResponse);
     return data.recipes;
   } catch (error) {
@@ -173,6 +191,7 @@ export async function searchRecipes(params: RecipeSearchParams): Promise<string[
 /**
  * Get a single recipe by ID.
  * GET /api/v1/recipes/:id → Recipe object directly (no envelope)
+ * Phase 1: Requires authentication
  */
 export async function getRecipeById(recipeId: string, servings?: number): Promise<ApiRecipe> {
   let url = `${API_BASE_URL}/recipes/${recipeId}`;
@@ -182,7 +201,15 @@ export async function getRecipeById(recipeId: string, servings?: number): Promis
   }
 
   try {
-    const response = await fetch(url);
+    const response = await authenticatedFetch(url);
+    
+    // Handle 401/403 errors - redirect to login
+    if (response.status === 401 || response.status === 403) {
+      const { redirectToLogin } = await import('./auth');
+      redirectToLogin();
+      throw new Error('Authentication required');
+    }
+    
     return await checkResponse<ApiRecipe>(response, validateRecipe);
   } catch (error) {
     return handleApiError(error);
@@ -229,10 +256,19 @@ export async function getSimilarRecipes(recipeId: string): Promise<string[]> {
 /**
  * Get a random recipe.
  * GET /api/v1/recipes-random → Recipe object directly (no envelope)
+ * Phase 1: Requires authentication
  */
 export async function getRandomRecipe(): Promise<ApiRecipe> {
   try {
-    const response = await fetch(`${API_BASE_URL}/recipes-random`);
+    const response = await authenticatedFetch(`${API_BASE_URL}/recipes-random`);
+    
+    // Handle 401/403 errors - redirect to login
+    if (response.status === 401 || response.status === 403) {
+      const { redirectToLogin } = await import('./auth');
+      redirectToLogin();
+      throw new Error('Authentication required');
+    }
+    
     return await checkResponse<ApiRecipe>(response, validateRecipe);
   } catch (error) {
     return handleApiError(error);

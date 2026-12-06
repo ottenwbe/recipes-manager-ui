@@ -62,7 +62,8 @@ describe('getAllRecipes', () => {
     const result = await getAllRecipes();
 
     expect(result).toEqual(['id1', 'id2', 'id3']);
-    expect(global.fetch).toHaveBeenCalledWith('/api/v1/recipes');
+    // Phase 1: reads require authentication — credentials must be included
+    expect(global.fetch).toHaveBeenCalledWith('/api/v1/recipes', expect.objectContaining({ credentials: 'include' }));
   });
 
   it('throws on HTTP error', async () => {

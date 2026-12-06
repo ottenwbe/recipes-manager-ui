@@ -19,6 +19,7 @@ function newRecipe(): Recipe {
         name: 'My Recipe',
         servings: 1,
         description: '',
+        visibility: 'public',
         components: [newIngredient()]
     }
 }
