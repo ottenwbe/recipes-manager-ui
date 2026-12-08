@@ -1,14 +1,32 @@
 :root {
-  --max-width: 1100px;
-  --border-radius: 12px;
-  --font-mono: ui-monospace, Menlo, Monaco, 'Cascadia Mono', 'Segoe UI Mono',
-    'Roboto Mono', 'Oxygen Mono', 'Ubuntu Monospace', 'Source Code Pro',
-    'Fira Mono', 'Droid Sans Mono', 'Courier New', monospace;
+  /* Light theme colors (default) */
+  --color-primary: #1976d2;
+  --color-primary-light: #42a5f5;
+  --color-primary-dark: #1565c0;
+  --color-secondary: #9c27b0;
+  --color-secondary-light: #ba68c8;
+  --color-secondary-dark: #7b1fa2;
+  --color-background: #f5f5f5;
+  --color-background-paper: #ffffff;
+  --color-surface: #ffffff;
+  --color-text-primary: rgba(0, 0, 0, 0.87);
+  --color-text-secondary: rgba(0, 0, 0, 0.6);
+  --color-text-disabled: rgba(0, 0, 0, 0.38);
+  --color-border: rgba(0, 0, 0, 0.12);
+  --color-error: #d32f2f;
+  --color-error-light: #ef5350;
+  --color-error-dark: #c62828;
+  --color-warning: #ed6c02;
+  --color-warning-light: #ff9800;
+  --color-warning-dark: #e65100;
+  --color-info: #0288d1;
+  --color-info-light: #03a9f4;
+  --color-info-dark: #01579b;
+  --color-success: #2e7d32;
+  --color-success-light: #4caf50;
+  --color-success-dark: #1b5e20;
 
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
-
+  /* Gradient definitions */
   --primary-glow: conic-gradient(
     from 180deg at 50% 50%,
     #16abff33 0deg,
@@ -40,11 +58,88 @@
   --card-border-rgb: 131, 134, 135;
 }
 
+/* Dark theme colors */
+[data-theme="dark"] {
+  --color-primary: #90caf9;
+  --color-primary-light: #e3f2fd;
+  --color-primary-dark: #42a5f5;
+  --color-secondary: #ce93d8;
+  --color-secondary-light: #f3e5f5;
+  --color-secondary-dark: #ab47bc;
+  --color-background: #121212;
+  --color-background-paper: #1e1e1e;
+  --color-surface: #1e1e1e;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: rgba(255, 255, 255, 0.7);
+  --color-text-disabled: rgba(255, 255, 255, 0.3);
+  --color-border: rgba(255, 255, 255, 0.12);
+  --color-error: #f44336;
+  --color-error-light: #e57373;
+  --color-error-dark: #d32f2f;
+  --color-warning: #ff9800;
+  --color-warning-light: #ffb74d;
+  --color-warning-dark: #f57c00;
+  --color-info: #2196f3;
+  --color-info-light: #64b5f6;
+  --color-info-dark: #1976d2;
+  --color-success: #4caf50;
+  --color-success-light: #81c784;
+  --color-success-dark: #388e3c;
+
+  --primary-glow: radial-gradient(rgba(1, 65, 255, 0.4), rgba(1, 65, 255, 0));
+  --secondary-glow: linear-gradient(
+    to bottom right,
+    rgba(1, 65, 255, 0),
+    rgba(1, 65, 255, 0),
+    rgba(1, 65, 255, 0.3)
+  );
+
+  --tile-start-rgb: 2, 13, 46;
+  --tile-end-rgb: 2, 5, 19;
+  --tile-border: conic-gradient(
+    #ffffff80,
+    #ffffff40,
+    #ffffff30,
+    #ffffff20,
+    #ffffff10,
+    #ffffff10,
+    #ffffff80
+  );
+
+  --callout-rgb: 20, 20, 20;
+  --callout-border-rgb: 108, 108, 108;
+  --card-rgb: 100, 100, 100;
+  --card-border-rgb: 200, 200, 200;
+}
+
+/* System preference dark mode (fallback for older implementation) */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
+  :root:not([data-theme]) {
+    --color-primary: #90caf9;
+    --color-primary-light: #e3f2fd;
+    --color-primary-dark: #42a5f5;
+    --color-secondary: #ce93d8;
+    --color-secondary-light: #f3e5f5;
+    --color-secondary-dark: #ab47bc;
+    --color-background: #121212;
+    --color-background-paper: #1e1e1e;
+    --color-surface: #1e1e1e;
+    --color-text-primary: #ffffff;
+    --color-text-secondary: rgba(255, 255, 255, 0.7);
+    --color-text-disabled: rgba(255, 255, 255, 0.3);
+    --color-border: rgba(255, 255, 255, 0.12);
+    --color-error: #f44336;
+    --color-error-light: #e57373;
+    --color-error-dark: #d32f2f;
+    --color-warning: #ff9800;
+    --color-warning-light: #ffb74d;
+    --color-warning-dark: #f57c00;
+    --color-info: #2196f3;
+    --color-info-light: #64b5f6;
+    --color-info-dark: #1976d2;
+    --color-success: #4caf50;
+    --color-success-light: #81c784;
+    --color-success-dark: #388e3c;
 
     --primary-glow: radial-gradient(rgba(1, 65, 255, 0.4), rgba(1, 65, 255, 0));
     --secondary-glow: linear-gradient(
@@ -73,6 +168,7 @@
   }
 }
 
+/* Base styles */
 * {
   box-sizing: border-box;
   padding: 0;
@@ -86,13 +182,18 @@ body {
 }
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  color: var(--color-text-primary);
+  background: var(--color-background);
+}
+
+/* Ensure smooth transitions when theme changes */
+* {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Prevent transition on page load */
+.no-transition * {
+  transition: none !important;
 }
 
 a {
@@ -104,4 +205,23 @@ a {
   html {
     color-scheme: dark;
   }
+}
+
+/* Additional base styles for MUI components */
+.MuiPaper-root {
+  background-color: var(--color-background-paper);
+  color: var(--color-text-primary);
+}
+
+.MuiCard-root {
+  background-color: var(--color-background-paper);
+  color: var(--color-text-primary);
+}
+
+.MuiTypography-root {
+  color: var(--color-text-primary);
+}
+
+.MuiTypography-secondary {
+  color: var(--color-text-secondary);
 }

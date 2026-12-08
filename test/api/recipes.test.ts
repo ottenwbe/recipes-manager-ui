@@ -14,6 +14,9 @@ import {
   getRandomRecipe,
   deleteRecipe,
   getRecipePicture,
+  getMyRecipes,
+  createRecipe,
+  isRecipeOwner,
 } from '../../src/api/recipes';
 
 // ============================================================================
@@ -59,7 +62,8 @@ describe('getAllRecipes', () => {
     const result = await getAllRecipes();
 
     expect(result).toEqual(['id1', 'id2', 'id3']);
-    expect(global.fetch).toHaveBeenCalledWith('/api/v1/recipes');
+    // Phase 1: reads require authentication — credentials must be included
+    expect(global.fetch).toHaveBeenCalledWith('/api/v1/recipes', expect.objectContaining({ credentials: 'include' }));
   });
 
   it('throws on HTTP error', async () => {
@@ -295,5 +299,116 @@ describe('runtime validation', () => {
     mockFetch(jsonResponse({ recipes: [123, 456] }));
 
     await expect(getAllRecipes()).rejects.toThrow('All recipe IDs must be strings');
+  });
+});
+
+// ============================================================================
+// getMyRecipes — GET /recipes/me returns a BARE ARRAY of full Recipe objects
+// (Go: c.JSON(200, recipes.ListByOwner(acc.ID)) — not { recipes: [...] })
+// ============================================================================
+
+describe('getMyRecipes', () => {
+  const myRecipe = {
+    id: 'mine-1',
+    name: 'My Pasta',
+    description: 'own recipe',
+    servings: 2,
+    components: [{ name: 'pasta', amount: 200, unit: 'g' }],
+    pictureLink: [],
+    owner: 'acc-uuid-1',
+  };
+
+  it('parses a bare array of full recipes (with owner field)', async () => {
+    mockFetch(jsonResponse([myRecipe]));
+
+    const recipes = await getMyRecipes();
+
+    expect(Array.isArray(recipes)).toBe(true);
+    expect(recipes).toHaveLength(1);
+    expect(recipes[0].id).toBe('mine-1');
+    expect(recipes[0].owner).toBe('acc-uuid-1');
+    expect(fetch).toHaveBeenCalledWith('/api/v1/recipes/me', expect.objectContaining({ credentials: 'include' }));
+  });
+
+  it('returns empty array on 401/403 (not authenticated)', async () => {
+    mockFetch(jsonResponse({ error: 'unauthorized' }, false, 401));
+    expect(await getMyRecipes()).toEqual([]);
+
+    mockFetch(jsonResponse({ error: 'forbidden' }, false, 403));
+    expect(await getMyRecipes()).toEqual([]);
+  });
+
+  it('throws when the response is an envelope instead of a bare array', async () => {
+    // Regression guard: the old UI expected { recipes: string[] } — backend sends a bare array
+    mockFetch(jsonResponse({ recipes: ['mine-1'] }));
+
+    await expect(getMyRecipes()).rejects.toThrow('Expected an array of recipes');
+  });
+});
+
+// ============================================================================
+// createRecipe — POST /recipes → 201 with the full created Recipe object
+// ============================================================================
+
+describe('createRecipe', () => {
+  it('returns the full created recipe (with owner), not { id, accId }', async () => {
+    const created = {
+      id: 'new-1',
+      name: 'New',
+      description: '',
+      servings: 1,
+      components: [],
+      pictureLink: [],
+      owner: 'acc-uuid-1',
+    };
+    mockFetch(jsonResponse(created, true, 201));
+
+    const result = await createRecipe({
+      name: 'New',
+      description: '',
+      servings: 1,
+      components: [],
+    } as never);
+
+    expect(result.id).toBe('new-1');
+    expect(result.owner).toBe('acc-uuid-1');
+  });
+});
+
+// ============================================================================
+// isRecipeOwner — compares recipe.owner (json:"owner") with the user's AccID
+// ============================================================================
+
+describe('isRecipeOwner', () => {
+  const ownedRecipe = {
+    id: 'r1',
+    name: 'R',
+    description: '',
+    servings: 1,
+    components: [],
+    pictureLink: [],
+    owner: 'acc-owner',
+  };
+
+  it('returns true when recipe.owner matches userId', async () => {
+    mockFetch(jsonResponse(ownedRecipe));
+    await expect(isRecipeOwner('r1', 'acc-owner')).resolves.toBe(true);
+  });
+
+  it('returns false when recipe.owner does not match userId (not the owner)', async () => {
+    mockFetch(jsonResponse(ownedRecipe));
+    await expect(isRecipeOwner('r1', 'acc-other')).resolves.toBe(false);
+  });
+
+  it('returns false when userId is null', async () => {
+    mockFetch(jsonResponse(ownedRecipe));
+    await expect(isRecipeOwner('r1', null)).resolves.toBe(false);
+  });
+
+  it('returns false when recipe has no owner field', async () => {
+    const noOwner = { ...ownedRecipe } as Partial<typeof ownedRecipe>;
+    delete noOwner.owner;
+    mockFetch(jsonResponse(noOwner));
+    await expect(isRecipeOwner('r1', 'acc-owner')).resolves.toBe(false);
   });
 });

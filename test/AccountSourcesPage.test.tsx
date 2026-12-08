@@ -33,7 +33,7 @@ beforeEach(() => {
 });
 
 describe('AccountSourcesPage', () => {
-  it('should render without errors', () => {
+  it('should render without errors', async () => {
     render(
       <MemoryRouter>
         <AuthProvider>
@@ -44,10 +44,11 @@ describe('AccountSourcesPage', () => {
     
     // Should render something - it will show an Alert or the page content
     // Just check that it renders without throwing
-    expect(screen.getByText(/Sources|Authentication|Please log in/i)).toBeInTheDocument();
+    // (waits for the auth status to settle — page shows a spinner while loading)
+    expect(await screen.findByText(/Sources|Authentication|Please log in/i)).toBeInTheDocument();
   });
 
-  it('should render with title', () => {
+  it('should render with title', async () => {
     render(
       <MemoryRouter>
         <AuthProvider>
@@ -57,6 +58,6 @@ describe('AccountSourcesPage', () => {
     );
     
     // Either "My Recipe Sources" or "Authentication is disabled" or "Please log in"
-    expect(screen.getByText(/Sources|Authentication|Please log in/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Sources|Authentication|Please log in/i)).toBeInTheDocument();
   });
 });

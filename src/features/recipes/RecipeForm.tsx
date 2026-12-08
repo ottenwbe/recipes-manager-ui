@@ -19,6 +19,7 @@ function newRecipe(): Recipe {
         name: 'My Recipe',
         servings: 1,
         description: '',
+        visibility: 'public',
         components: [newIngredient()]
     }
 }
@@ -39,7 +40,7 @@ export function RecipeForm(props: RecipeFormProps) {
     const [submitSuccess, setSubmitSuccess] = useState(false);
 
     const navigate = useNavigate();
-    const { refresh: refreshRecipeCount } = useRecipeCount();
+    const { refresh: refreshRecipeCount, refreshPersonal: refreshPersonalRecipeCount } = useRecipeCount();
 
     const handleSubmitStart = () => {
         setOpenDialog(true);
@@ -70,12 +71,13 @@ export function RecipeForm(props: RecipeFormProps) {
         .then(() => {
             props.onRecipesChange?.();
             refreshRecipeCount();
+            refreshPersonalRecipeCount();
         })
         .finally(() => setSubmitting(false));
         event.preventDefault();
     }
 
-    const { isAuthenticated, isKeycloakEnabled } = useAuth();
+    const { isAuthenticated, loading } = useAuth();
 
     return (
         <React.Fragment>
@@ -83,10 +85,10 @@ export function RecipeForm(props: RecipeFormProps) {
 
             <RecipeUpdateDialog open={openDialog} submitSuccess={submitSuccess} submitting={submitting} onClose={handleDialogClose} />
 
-            {!isKeycloakEnabled() ? (
-                <Chip 
-                    label="Dev Mode: Recipe will be created without authentication"
-                    color="warning"
+            {loading ? (
+                <Chip
+                    label="Checking authentication..."
+                    color="default"
                     sx={{ mb: 2 }}
                 />
             ) : !isAuthenticated() ? (

@@ -11,8 +11,6 @@ interface AuthContextType {
   refresh: () => Promise<void>;
   /** Check if the user is authenticated */
   isAuthenticated: () => boolean;
-  /** Check if Keycloak is enabled in the backend */
-  isKeycloakEnabled: () => boolean;
   /** Get the current user's account ID (if authenticated) */
   userId: string | null;
   /** Force logout and redirect */
@@ -43,26 +41,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
    * Fetch the current authentication status from the backend.
    * 
    * The backend's /api/v1/auth/status endpoint returns:
-   * { keycloakEnabled: boolean, authenticated: boolean }
+   * { keycloakEnabled: boolean, authenticated: boolean, accountId?: string }
    */
   const fetchAuthStatus = useCallback(async () => {
     try {
       const authStatus = await getAuthStatus();
       setStatus(authStatus);
-      
-      // For now, we'll just use a placeholder for userId
-      // In the future, we can fetch user info from /api/v1/auth/me or similar
-      if (authStatus.authenticated) {
-        // This is a placeholder - we need to implement user info fetching
-        // setUserId(await getCurrentUserId());
-        // For now, userId remains null
-      } else {
-        setUserId(null);
-      }
+
+      // userId is the account ID reported by the backend auth status endpoint
+      setUserId(authStatus.authenticated ? (authStatus.accountId ?? null) : null);
     } catch (error) {
       console.error('Failed to fetch auth status:', error);
-      // In dev mode or if backend is down, assume no auth
-      setStatus({ keycloakEnabled: false, authenticated: false });
+      // Unknown backend state must not be interpreted as authentication disabled.
+      setStatus(null);
       setUserId(null);
     } finally {
       setLoading(false);
@@ -78,21 +69,26 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return status?.authenticated === true;
   }, [status]);
 
-  const isKeycloakEnabled = useCallback(() => {
-    return status?.keycloakEnabled === true;
-  }, [status]);
-
   /**
-   * Logout by redirecting to Keycloak logout
+   * Logout by calling the backend logout endpoint and redirecting to login
    */
-  const logout = useCallback((returnTo?: string) => {
+  const logout = useCallback(async (returnTo?: string) => {
     // Clear any local state
     setUserId(null);
     
-    // Redirect to Keycloak logout
-    const logoutUrl = `/api/v1/auth/keycloak/logout`;
-    const redirectUrl = returnTo ? `${logoutUrl}?returnTo=${encodeURIComponent(returnTo)}` : logoutUrl;
-    window.location.href = redirectUrl;
+    try {
+      // Call the backend logout endpoint to clear the token cookies
+      await fetch('/api/v1/auth/keycloak/logout', {
+        method: 'GET',
+        credentials: 'include',
+      });
+    } catch (error) {
+      console.error('Failed to logout:', error);
+    }
+    
+    // Redirect to login page (or specified returnTo)
+    const redirectPath = returnTo || '/login';
+    window.location.href = redirectPath;
   }, []);
 
   // Initial load
@@ -116,7 +112,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     loading,
     refresh,
     isAuthenticated,
-    isKeycloakEnabled,
     userId,
     logout,
   };
@@ -133,7 +128,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
  * 
  * Usage:
  * ```typescript
- * const { isAuthenticated, isKeycloakEnabled, logout } = useAuth();
+ * const { isAuthenticated, logout } = useAuth();
  * 
  * if (isAuthenticated()) {
  *   // User is logged in
@@ -155,12 +150,12 @@ export function useAuth(): AuthContextType {
  * redirects to login if not. Useful for components that require auth.
  */
 export function useRequireAuth(): { authenticated: boolean; loading: boolean } {
-  const { isAuthenticated, loading, isKeycloakEnabled } = useAuth();
-  
-  // In dev mode (Keycloak disabled), consider user authenticated
-  if (!isKeycloakEnabled()) {
-    return { authenticated: true, loading: false };
+  const { isAuthenticated, loading } = useAuth();
+
+  // While the status is still loading, never report authenticated
+  if (loading) {
+    return { authenticated: false, loading: true };
   }
-  
+
   return { authenticated: isAuthenticated(), loading };
 }

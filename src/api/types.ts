@@ -15,6 +15,13 @@
 // Recipe Types (matches Go Recipe struct JSON serialization)
 // ============================================================================
 
+/**
+ * Recipe visibility levels
+ * - 'public': Visible to all authenticated users
+ * - 'private': Only visible to the owner
+ */
+export type RecipeVisibility = 'public' | 'private';
+
 export interface RecipeComponent {
   name: string;
   amount: number;
@@ -28,8 +35,12 @@ export interface Recipe {
   servings: number;
   components: RecipeComponent[];
   pictureLink: string[];
-  /** Account ID of the owner - required for new recipes */
-  accId?: string;
+  /** Account ID (UUID) of the owner — Go model field `Owner` serializes as "owner" */
+  owner?: AccID;
+  /** Owner's name — Go model field `OwnerName` serializes as "ownerName" */
+  ownerName?: string;
+  /** Recipe visibility - Phase 2: public (default) or private */
+  visibility?: RecipeVisibility;
 }
 
 // ============================================================================
@@ -45,12 +56,11 @@ export interface RecipesResponse {
 }
 
 /**
- * GET /api/v1/recipes/me → { recipes: Recipe[] }
- * Returns the authenticated user's recipes
+ * GET /api/v1/recipes/me → bare JSON array of full Recipe objects
+ * (Go: c.JSON(200, rAPI.recipes.ListByOwner(acc.ID)) — []*models.Recipe, not an envelope)
+ * Returns the authenticated user's recipes. Requires authentication.
  */
-export interface RecipeListResponse {
-  recipes: Recipe[];
-}
+export type MyRecipesResponse = Recipe[];
 
 /**
  * Response for a single recipe
@@ -68,6 +78,8 @@ export interface RecipeCreateRequest {
   servings: number;
   components: RecipeComponent[];
   pictureLinks?: string[];
+  /** Visibility level for the recipe - defaults to 'public' */
+  visibility?: RecipeVisibility;
 }
 
 /**
@@ -79,6 +91,8 @@ export interface RecipeUpdateRequest {
   servings?: number;
   components?: RecipeComponent[];
   pictureLinks?: string[];
+  /** Visibility level for the recipe */
+  visibility?: RecipeVisibility;
 }
 
 /**
@@ -144,14 +158,6 @@ export interface AccountSource {
   config: SourceConfig;
   needsReauth: boolean;
   errorMessage?: string;
-}
-
-/**
- * Response for source configuration
- */
-export interface SourceConfigResponse {
-  driveEnabled: boolean;
-  supportedTypes: SourceType[];
 }
 
 /**

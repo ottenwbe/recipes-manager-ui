@@ -1,24 +1,26 @@
 import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { redirectToLogin } from '../api/auth';
+import { redirectToLogin, redirectToRegister } from '../api/auth';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
+import Divider from '@mui/material/Divider';
+import Stack from '@mui/material/Stack';
 
 /**
  * LoginPage - Handles user authentication via Keycloak
  * 
  * This page:
- * - Shows a login button that redirects to Keycloak
- * - In dev mode (Keycloak disabled), allows bypass
+ * - Shows login and create account buttons that redirect to Keycloak
  * - Handles post-login redirect to the original destination
+ * - Allows users to continuously decide between login and registration
  */
 export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { isAuthenticated, isKeycloakEnabled, loading } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
   
   const returnTo = searchParams.get('returnTo') || '/';
 
@@ -29,16 +31,12 @@ export function LoginPage() {
     }
   }, [loading, isAuthenticated, navigate, returnTo]);
 
-  // In dev mode (Keycloak disabled), treat as authenticated
-  useEffect(() => {
-    if (!loading && !isKeycloakEnabled()) {
-      // Dev mode: simulate authentication
-      navigate(returnTo, { replace: true });
-    }
-  }, [loading, isKeycloakEnabled, navigate, returnTo]);
-
   const handleLogin = () => {
     redirectToLogin(returnTo);
+  };
+
+  const handleRegister = () => {
+    redirectToRegister(returnTo);
   };
 
   if (loading) {
@@ -59,17 +57,32 @@ export function LoginPage() {
         Please log in
       </Typography>
       
-      <Button
-        variant="contained"
-        size="large"
-        onClick={handleLogin}
-        disabled={loading}
-      >
-        Login with Keycloak
-      </Button>
+      <Stack spacing={2} sx={{ width: '300px', alignItems: 'center' }}>
+        <Button
+          variant="contained"
+          size="large"
+          onClick={handleLogin}
+          disabled={loading}
+          fullWidth
+        >
+          Login
+        </Button>
+
+        <Divider sx={{ width: '100%', my: 1 }}>OR</Divider>
+
+        <Button
+          variant="outlined"
+          size="large"
+          onClick={handleRegister}
+          disabled={loading}
+          fullWidth
+        >
+          Create Account
+        </Button>
+      </Stack>
 
       {returnTo !== '/' && (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>
           You will be redirected to: {returnTo}
         </Typography>
       )}

@@ -21,7 +21,6 @@ import {
   createAccountSource,
   importFromAccountSource,
   exportToAccountSource,
-  getSourceConfig,
 } from '../api/sources';
 import { SourceCard } from '../features/sources/SourceCard';
 import { ConnectSourceDialog } from '../features/sources/ConnectSourceDialog';
@@ -37,12 +36,11 @@ import type { AccountSource, SourceType } from '../api/types';
  * - Disconnect sources
  */
 export function AccountSourcesPage() {
-  const { isAuthenticated, isKeycloakEnabled } = useAuth();
+  const { isAuthenticated, loading: authLoading } = useAuth();
   const [sources, setSources] = useState<AccountSource[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [sourceConfig, setSourceConfig] = useState<{ driveEnabled: boolean; supportedTypes: SourceType[] } | null>(null);
   
   // Dialog state for connecting new sources
   const [connectDialogOpen, setConnectDialogOpen] = useState(false);
@@ -70,25 +68,9 @@ export function AccountSourcesPage() {
     }
   }, [isAuthenticated]);
 
-  const fetchSourceConfig = useCallback(async () => {
-    if (!isAuthenticated()) {
-      return;
-    }
-
-    try {
-      const config = await getSourceConfig();
-      setSourceConfig(config);
-    } catch (err) {
-      // If config fetch fails, we'll just use default values
-      console.error('Failed to fetch source config:', err);
-      setSourceConfig({ driveEnabled: false, supportedTypes: [] });
-    }
-  }, [isAuthenticated]);
-
   useEffect(() => {
     fetchSources();
-    fetchSourceConfig();
-  }, [fetchSources, fetchSourceConfig]);
+  }, [fetchSources]);
 
   const handleSync = async (sourceId: string) => {
     try {
@@ -178,13 +160,11 @@ export function AccountSourcesPage() {
     }
   };
 
-  // In dev mode, show a helpful message
-  if (!isKeycloakEnabled()) {
+  // While the auth status is loading, show a spinner instead of deciding
+  if (authLoading) {
     return (
-      <Box sx={{ padding: 2 }}>
-        <Alert severity="info">
-          Authentication is disabled in development mode. Sources are not available.
-        </Alert>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '200px' }}>
+        <CircularProgress />
       </Box>
     );
   }
@@ -206,27 +186,18 @@ export function AccountSourcesPage() {
         <Typography variant="h4" component="h1">
           My Recipe Sources
         </Typography>
-        {sourceConfig?.supportedTypes && sourceConfig.supportedTypes.length > 0 && (
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => setConnectDialogOpen(true)}
-          >
-            Connect Source
-          </Button>
-        )}
+        <Button
+          variant="contained"
+          startIcon={<AddIcon />}
+          onClick={() => setConnectDialogOpen(true)}
+        >
+          Connect Source
+        </Button>
       </Box>
 
       {error && (
         <Alert severity="error" onClose={() => setError(null)} sx={{ mb: 2 }}>
           {error}
-        </Alert>
-      )}
-
-      {/* Show message if no sources are enabled */}
-      {sourceConfig && sourceConfig.supportedTypes && sourceConfig.supportedTypes.length === 0 && (
-        <Alert severity="info" sx={{ mb: 2 }}>
-          No source types are currently enabled. Please contact the administrator.
         </Alert>
       )}
 
@@ -282,7 +253,6 @@ export function AccountSourcesPage() {
         open={connectDialogOpen}
         onClose={() => setConnectDialogOpen(false)}
         onConnect={handleConnectNewSource}
-        enabledSourceTypes={sourceConfig?.supportedTypes}
       />
 
       {/* Delete Confirmation Dialog */}

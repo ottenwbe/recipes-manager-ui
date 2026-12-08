@@ -1,14 +1,14 @@
 /**
  * Unit tests for auth-aware components
  *
- * Tests AuthButton, AuthMenuItem, AuthStatusIndicator, ApiErrorBoundary, ErrorNotification
+ * Tests AuthMenuItem, AuthStatusIndicator, ApiErrorBoundary, ErrorNotification
  */
 
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '../src/context/AuthContext';
-import { AuthButton } from '../src/components/AuthButton';
+import { ProtectedRoute } from '../src/components/ProtectedRoute';
 import { AuthMenuItem } from '../src/components/AuthMenuItem';
 import { AuthStatusIndicator } from '../src/components/AuthStatusIndicator';
 import { ApiErrorBoundary } from '../src/components/ApiErrorBoundary';
@@ -19,19 +19,39 @@ import MenuList from '@mui/material/MenuList';
 // Tests
 // ============================================================================
 
-describe('AuthButton', () => {
-  it('should render without errors', () => {
+describe('ProtectedRoute auth status failures', () => {
+  it('does not expose protected content when auth status cannot be fetched', async () => {
+    const fetchDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'fetch');
+    Object.defineProperty(globalThis, 'fetch', {
+      configurable: true,
+      writable: true,
+      value: jest.fn().mockRejectedValue(new Error('backend unavailable')),
+    });
+    const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/private']}>
         <AuthProvider>
-          <AuthButton />
+          <Routes>
+            <Route
+              path="/private"
+              element={<ProtectedRoute><div>Private content</div></ProtectedRoute>}
+            />
+            <Route path="/login" element={<div>Login required</div>} />
+          </Routes>
         </AuthProvider>
       </MemoryRouter>
     );
-    
-    // Just check it renders a button
-    const button = screen.getByRole('button');
-    expect(button).toBeInTheDocument();
+
+    await waitFor(() => expect(screen.getByText('Login required')).toBeInTheDocument());
+    expect(screen.queryByText('Private content')).not.toBeInTheDocument();
+
+    if (fetchDescriptor) {
+      Object.defineProperty(globalThis, 'fetch', fetchDescriptor);
+    } else {
+      Reflect.deleteProperty(globalThis, 'fetch');
+    }
+    consoleSpy.mockRestore();
   });
 });
 

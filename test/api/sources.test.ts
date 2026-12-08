@@ -119,6 +119,14 @@ describe('getAccountSources', () => {
     
     expect(sources).toEqual([]);
   });
+
+  it('should return empty array when response body is null', async () => {
+    mockAuthenticatedFetch(jsonResponse(null));
+
+    const sources = await getAccountSources();
+
+    expect(sources).toEqual([]);
+  });
 });
 
 describe('getAccountSource', () => {

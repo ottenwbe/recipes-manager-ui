@@ -39,7 +39,7 @@ export function Source(props: SourceProps): React.JSX.Element {
                 subheader={
                     props.source.accId ? `AccID: ${props.source.accId}` : undefined
                 }
-                style={{ textAlign: 'center', backgroundColor: "#2196f3" }}
+                sx={{ textAlign: 'center', backgroundColor: (theme) => theme.palette.primary.main }}
             />
             <CardContent>
                 {props.source.accId && (

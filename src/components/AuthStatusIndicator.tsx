@@ -1,13 +1,14 @@
 import { useAuth } from '../context/AuthContext';
 import Chip from '@mui/material/Chip';
 import Tooltip from '@mui/material/Tooltip';
-
-
+import LoginIcon from '@mui/icons-material/Login';
+import LogoutIcon from '@mui/icons-material/Logout';
+import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 
 /**
  * AuthStatusIndicator - Visual indicator of authentication status
- * 
- * Shows a Chip with the current authentication status.
+ *
+ * Shows a small Chip with an icon + label for the current auth state.
  * Useful for displaying auth state in headers or status bars.
  */
 interface AuthStatusIndicatorProps {
@@ -18,20 +19,26 @@ interface AuthStatusIndicatorProps {
 }
 
 export function AuthStatusIndicator({ showChip = true, tooltip }: AuthStatusIndicatorProps) {
-  const { isAuthenticated, isKeycloakEnabled, loading } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
 
   if (!showChip) {
     return null;
   }
 
+  const signedIn = isAuthenticated();
+
   const getStatusText = () => {
     if (loading) {
       return 'Loading...';
     }
-    if (!isKeycloakEnabled()) {
-      return 'Dev Mode';
+    return signedIn ? 'Signed in' : 'Signed out';
+  };
+
+  const getIcon = () => {
+    if (loading) {
+      return <HourglassEmptyIcon />;
     }
-    return isAuthenticated() ? 'Logged In' : 'Not Logged In';
+    return signedIn ? <LogoutIcon /> : <LoginIcon />;
   };
 
   const statusText = getStatusText();
@@ -40,10 +47,15 @@ export function AuthStatusIndicator({ showChip = true, tooltip }: AuthStatusIndi
   return (
     <Tooltip title={tooltipText}>
       <Chip
+        icon={getIcon()}
         label={statusText}
-        color={isAuthenticated() && isKeycloakEnabled() ? 'success' : 'default'}
-        variant={isAuthenticated() && isKeycloakEnabled() ? 'filled' : 'outlined'}
         size="small"
+        variant={signedIn ? 'filled' : 'outlined'}
+        color={signedIn ? 'success' : 'warning'}
+        sx={{
+          fontWeight: 500,
+          '& .MuiChip-icon': { fontSize: 16 },
+        }}
       />
     </Tooltip>
   );

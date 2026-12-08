@@ -25,10 +25,11 @@ export function AuthMenuItem({
   onClick,
   disabled = false,
 }: AuthMenuItemProps) {
-  const { isAuthenticated, isKeycloakEnabled, logout } = useAuth();
+  const { isAuthenticated, loading, logout } = useAuth();
 
-  // In dev mode (Keycloak disabled), treat as authenticated
-  const showAuthenticated = !isKeycloakEnabled() || isAuthenticated();
+  // Only treat as authenticated once the status has loaded; while loading,
+  // never show as authenticated
+  const showAuthenticated = !loading && isAuthenticated();
 
   const handleClick = () => {
     if (onClick) {
