@@ -21,6 +21,7 @@ import {
   createAccountSource,
   importFromAccountSource,
   exportToAccountSource,
+  getSourceConfig,
 } from '../api/sources';
 import { SourceCard } from '../features/sources/SourceCard';
 import { ConnectSourceDialog } from '../features/sources/ConnectSourceDialog';
@@ -41,6 +42,7 @@ export function AccountSourcesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [sourceConfig, setSourceConfig] = useState<{ driveEnabled: boolean; supportedTypes: SourceType[] } | null>(null);
   
   // Dialog state for connecting new sources
   const [connectDialogOpen, setConnectDialogOpen] = useState(false);
@@ -68,9 +70,25 @@ export function AccountSourcesPage() {
     }
   }, [isAuthenticated]);
 
+  const fetchSourceConfig = useCallback(async () => {
+    if (!isAuthenticated()) {
+      return;
+    }
+
+    try {
+      const config = await getSourceConfig();
+      setSourceConfig(config);
+    } catch (err) {
+      // If config fetch fails, we'll just use default values
+      console.error('Failed to fetch source config:', err);
+      setSourceConfig({ driveEnabled: false, supportedTypes: [] });
+    }
+  }, [isAuthenticated]);
+
   useEffect(() => {
     fetchSources();
-  }, [fetchSources]);
+    fetchSourceConfig();
+  }, [fetchSources, fetchSourceConfig]);
 
   const handleSync = async (sourceId: string) => {
     try {
@@ -203,6 +221,13 @@ export function AccountSourcesPage() {
         </Alert>
       )}
 
+      {/* Show message if drive is disabled */}
+      {sourceConfig && !sourceConfig.driveEnabled && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          Google Drive integration is currently disabled. Only local sources are available.
+        </Alert>
+      )}
+
       {loading ? (
         <Box sx={{ display: "flex", justifyContent: "center", padding: 4 }}>
           <CircularProgress />
@@ -255,6 +280,7 @@ export function AccountSourcesPage() {
         open={connectDialogOpen}
         onClose={() => setConnectDialogOpen(false)}
         onConnect={handleConnectNewSource}
+        enabledSourceTypes={sourceConfig?.supportedTypes}
       />
 
       {/* Delete Confirmation Dialog */}

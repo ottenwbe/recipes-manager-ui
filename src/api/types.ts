@@ -147,6 +147,14 @@ export interface AccountSource {
 }
 
 /**
+ * Response for source configuration
+ */
+export interface SourceConfigResponse {
+  driveEnabled: boolean;
+  supportedTypes: SourceType[];
+}
+
+/**
  * Response for listing all account sources
  */
 export interface AccountSourceListResponse {

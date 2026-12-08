@@ -15,6 +15,7 @@ import type {
   SourceType,
   SourceSyncStatus,
   SourceConfig,
+  SourceConfigResponse,
 } from './types';
 
 const API_BASE_URL = '/api/v1';
@@ -73,6 +74,27 @@ export async function getAccountSources(): Promise<AccountSource[]> {
     }
     const data = (await response.json()) as AccountSourceListResponse;
     return data.sources;
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+/**
+ * Get source configuration (e.g., check if Drive is enabled).
+ * GET /api/v1/accounts/me/sources/config → { driveEnabled, supportedTypes }
+ * Requires authentication
+ */
+export async function getSourceConfig(): Promise<SourceConfigResponse> {
+  try {
+    const response = await authenticatedFetch(`${API_BASE_URL}/accounts/me/sources/config`);
+    if (response.status === 401 || response.status === 403) {
+      throw new Error('Authentication required');
+    }
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => 'Unknown error');
+      throw new Error(`Failed to get source config: HTTP ${response.status}: ${errorText}`);
+    }
+    return (await response.json()) as SourceConfigResponse;
   } catch (error) {
     return handleApiError(error);
   }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -10,6 +10,7 @@ import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
 import InputLabel from '@mui/material/InputLabel';
 import Box from '@mui/material/Box';
+import Alert from '@mui/material/Alert';
 import { SourceType } from '../../api/types';
 
 interface ConnectSourceDialogProps {
@@ -17,9 +18,11 @@ interface ConnectSourceDialogProps {
   onClose: () => void;
   onConnect: (type: SourceType, name: string) => void;
   loading?: boolean;
+  enabledSourceTypes?: SourceType[]; // List of enabled source types (e.g., from backend config)
 }
 
-const SOURCE_TYPES: { value: SourceType; label: string; description: string }[] = [
+// All available source types
+const ALL_SOURCE_TYPES: { value: SourceType; label: string; description: string }[] = [
   {
     value: 'google-drive',
     label: 'Google Drive',
@@ -42,16 +45,35 @@ const SOURCE_TYPES: { value: SourceType; label: string; description: string }[] 
  * 
  * Allows users to select a source type and provide a name for their source connection.
  * Initiates the OAuth flow or direct connection based on the selected type.
+ * Filters available source types based on backend configuration (e.g., drive.enabled).
  */
 export function ConnectSourceDialog({ 
   open, 
   onClose, 
   onConnect, 
-  loading = false 
+  loading = false,
+  enabledSourceTypes
 }: ConnectSourceDialogProps) {
-  const [selectedType, setSelectedType] = useState<SourceType>('google-drive');
+  // Filter source types based on what's enabled
+  const availableSourceTypes = enabledSourceTypes
+    ? ALL_SOURCE_TYPES.filter(st => enabledSourceTypes.includes(st.value))
+    : ALL_SOURCE_TYPES;
+
+  // Determine default selected type - use first available, or google-drive if available
+  const defaultType = availableSourceTypes.length > 0 
+    ? availableSourceTypes[0].value 
+    : 'google-drive';
+
+  const [selectedType, setSelectedType] = useState<SourceType>(defaultType);
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
+
+  // Reset selected type when available types change
+  useEffect(() => {
+    if (availableSourceTypes.length > 0 && !availableSourceTypes.some(st => st.value === selectedType)) {
+      setSelectedType(availableSourceTypes[0].value);
+    }
+  }, [availableSourceTypes, selectedType]);
 
   const handleConnect = () => {
     if (!name.trim()) {
@@ -71,11 +93,11 @@ export function ConnectSourceDialog({
   const handleClose = () => {
     setError(null);
     setName('');
-    setSelectedType('google-drive');
+    setSelectedType(defaultType);
     onClose();
   };
 
-  const selectedSource = SOURCE_TYPES.find(st => st.value === selectedType);
+  const selectedSource = ALL_SOURCE_TYPES.find(st => st.value === selectedType);
 
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="xs" fullWidth>
@@ -89,12 +111,17 @@ export function ConnectSourceDialog({
               label="Source Type"
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value as SourceType)}
+              disabled={availableSourceTypes.length === 0}
             >
-              {SOURCE_TYPES.map((source) => (
-                <MenuItem key={source.value} value={source.value}>
-                  {source.label}
-                </MenuItem>
-              ))}
+              {availableSourceTypes.length > 0 ? (
+                availableSourceTypes.map((source) => (
+                  <MenuItem key={source.value} value={source.value}>
+                    {source.label}
+                  </MenuItem>
+                ))
+              ) : (
+                <MenuItem disabled>No source types available</MenuItem>
+              )}
             </Select>
           </FormControl>
 
@@ -114,6 +141,12 @@ export function ConnectSourceDialog({
             helperText="Give your source a name to identify it later"
             error={!!error}
           />
+
+          {availableSourceTypes.length === 0 && (
+            <Alert severity="info" sx={{ mt: 2 }}>
+              No source types are currently enabled. Please contact the administrator.
+            </Alert>
+          )}
 
           {error && (
             <Box sx={{ color: 'error.main', typography: 'caption', mt: 1 }}>

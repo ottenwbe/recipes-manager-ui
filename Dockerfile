@@ -2,7 +2,9 @@
 ARG APP_VERSION="unknown"
 
 # Stage 1: Build the Vite application
-FROM docker.io/node:26-alpine AS builder
+# Pinned by digest for reproducible builds and supply chain security
+# To update: docker pull node:26-alpine && docker inspect --format='{{index .RepoDigests 0}}' node:26-alpine
+FROM docker.io/node:26-alpine@sha256:25872ce423ce85ce4998f8add762111cafba01acd22447fb776e30ec0b11938b AS builder
 
 # Create non-root user for security
 RUN addgroup -g 1001 -S nodejs && \
@@ -21,7 +23,9 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Serve with Nginx
-FROM docker.io/nginx:1.31.10-alpine
+# Pinned by digest for reproducible builds and supply chain security
+# To update: docker pull nginx:1.31.10-alpine && docker inspect --format='{{index .RepoDigests 0}}' nginx:1.31.10-alpine
+FROM docker.io/nginx:1.31.10-alpine@sha256:54845972134f849c623fe5cfbedee7e1d35a5708c84a4f36bf9471a9b7aa673d
 
 # Re-declare ARG for this stage
 ARG APP_VERSION="unknown"
