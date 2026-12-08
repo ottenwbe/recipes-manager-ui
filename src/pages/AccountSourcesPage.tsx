@@ -206,13 +206,15 @@ export function AccountSourcesPage() {
         <Typography variant="h4" component="h1">
           My Recipe Sources
         </Typography>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => setConnectDialogOpen(true)}
-        >
-          Connect Source
-        </Button>
+        {sourceConfig?.supportedTypes && sourceConfig.supportedTypes.length > 0 && (
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => setConnectDialogOpen(true)}
+          >
+            Connect Source
+          </Button>
+        )}
       </Box>
 
       {error && (
@@ -221,10 +223,10 @@ export function AccountSourcesPage() {
         </Alert>
       )}
 
-      {/* Show message if drive is disabled */}
-      {sourceConfig && !sourceConfig.driveEnabled && (
+      {/* Show message if no sources are enabled */}
+      {sourceConfig && sourceConfig.supportedTypes && sourceConfig.supportedTypes.length === 0 && (
         <Alert severity="info" sx={{ mb: 2 }}>
-          Google Drive integration is currently disabled. Only local sources are available.
+          No source types are currently enabled. Please contact the administrator.
         </Alert>
       )}
 

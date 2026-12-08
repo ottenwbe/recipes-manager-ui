@@ -99,6 +99,25 @@ export function ConnectSourceDialog({
 
   const selectedSource = ALL_SOURCE_TYPES.find(st => st.value === selectedType);
 
+  // Don't show the form if no source types are available
+  if (availableSourceTypes.length === 0) {
+    return (
+      <Dialog open={open} onClose={handleClose} maxWidth="xs" fullWidth>
+        <DialogTitle>Connect New Source</DialogTitle>
+        <DialogContent dividers>
+          <Alert severity="info" sx={{ mt: 2 }}>
+            No source types are currently enabled. Please contact the administrator.
+          </Alert>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleClose} disabled={loading}>
+            Close
+          </Button>
+        </DialogActions>
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="xs" fullWidth>
       <DialogTitle>Connect New Source</DialogTitle>
@@ -111,17 +130,12 @@ export function ConnectSourceDialog({
               label="Source Type"
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value as SourceType)}
-              disabled={availableSourceTypes.length === 0}
             >
-              {availableSourceTypes.length > 0 ? (
-                availableSourceTypes.map((source) => (
-                  <MenuItem key={source.value} value={source.value}>
-                    {source.label}
-                  </MenuItem>
-                ))
-              ) : (
-                <MenuItem disabled>No source types available</MenuItem>
-              )}
+              {availableSourceTypes.map((source) => (
+                <MenuItem key={source.value} value={source.value}>
+                  {source.label}
+                </MenuItem>
+              ))}
             </Select>
           </FormControl>
 
@@ -141,12 +155,6 @@ export function ConnectSourceDialog({
             helperText="Give your source a name to identify it later"
             error={!!error}
           />
-
-          {availableSourceTypes.length === 0 && (
-            <Alert severity="info" sx={{ mt: 2 }}>
-              No source types are currently enabled. Please contact the administrator.
-            </Alert>
-          )}
 
           {error && (
             <Box sx={{ color: 'error.main', typography: 'caption', mt: 1 }}>
