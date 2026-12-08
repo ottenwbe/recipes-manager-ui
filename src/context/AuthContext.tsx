@@ -11,6 +11,8 @@ interface AuthContextType {
   refresh: () => Promise<void>;
   /** Check if the user is authenticated */
   isAuthenticated: () => boolean;
+  /** Check if Keycloak is enabled in the backend */
+  isKeycloakEnabled: () => boolean;
   /** Get the current user's account ID (if authenticated) */
   userId: string | null;
   /** Force logout and redirect */
@@ -69,6 +71,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return status?.authenticated === true;
   }, [status]);
 
+  const isKeycloakEnabled = useCallback(() => {
+    return status?.keycloakEnabled === true;
+  }, [status]);
+
   /**
    * Logout by calling the backend logout endpoint and redirecting to login
    */
@@ -112,6 +118,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     loading,
     refresh,
     isAuthenticated,
+    isKeycloakEnabled,
     userId,
     logout,
   };
