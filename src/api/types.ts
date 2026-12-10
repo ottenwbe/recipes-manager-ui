@@ -147,7 +147,10 @@ export interface SourceConfig {
  * Account-specific source from the backend
  */
 export interface AccountSource {
+  /** ID of this account-source mapping (used as React key only) */
   id: string;
+  /** External source identifier — what the backend API routes address sources by */
+  sourceId: string;
   name: string;
   type: SourceType;
   accountId: AccID;

@@ -70,6 +70,7 @@ afterEach(() => {
 
 const mockAccountSource: AccountSource = {
   id: 'source-123',
+  sourceId: 'ext-source-123',
   name: 'My Google Drive',
   type: 'google-drive',
   accountId: 'acc-456',
@@ -85,6 +86,7 @@ const mockAccountSourcesList = {
   sources: [mockAccountSource, {
     ...mockAccountSource,
     id: 'source-789',
+    sourceId: 'ext-source-789',
     name: 'My Local Files',
     type: 'local',
   }],

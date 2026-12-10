@@ -15,7 +15,10 @@ import type { AccountSource, SourceType, SourceSyncStatus } from '../src/api/typ
 // ============================================================================
 
 const createMockSource = (overrides: Partial<AccountSource> = {}): AccountSource => ({
-  id: 'source-123',
+  // mapping ID (React key only) — deliberately different from the external ID
+  id: 'mapping-123',
+  // external source ID — what the backend routes address sources by
+  sourceId: 'ext-source-456',
   accountId: 'acc-456',
   name: 'My Google Drive',
   type: 'google-drive' as SourceType,
@@ -141,7 +144,7 @@ describe('SourceCard', () => {
       const deleteButton = screen.getByLabelText(/delete source/i);
       fireEvent.click(deleteButton);
       
-      expect(onDelete).toHaveBeenCalledWith('source-123');
+      expect(onDelete).toHaveBeenCalledWith('ext-source-456');
     });
 
     it('should call onSync when sync button is clicked', () => {
@@ -156,7 +159,7 @@ describe('SourceCard', () => {
       const syncButton = screen.getByLabelText(/sync/i);
       fireEvent.click(syncButton);
       
-      expect(onSync).toHaveBeenCalledWith('source-123');
+      expect(onSync).toHaveBeenCalledWith('ext-source-456');
     });
 
     it('should call onConnect when reconnect button is clicked and needsReauth is true', () => {
@@ -172,7 +175,7 @@ describe('SourceCard', () => {
       const reconnectButton = screen.getByLabelText(/reconnect/i);
       fireEvent.click(reconnectButton);
       
-      expect(onConnect).toHaveBeenCalledWith('source-123');
+      expect(onConnect).toHaveBeenCalledWith('ext-source-456');
     });
 
     it('should not show reconnect button when needsReauth is false', () => {
@@ -197,7 +200,7 @@ describe('SourceCard', () => {
       const importButton = screen.getByLabelText(/import recipes/i);
       fireEvent.click(importButton);
       
-      expect(onImport).toHaveBeenCalledWith('source-123');
+      expect(onImport).toHaveBeenCalledWith('ext-source-456');
     });
 
     it('should call onExport when export button is clicked and onExport is provided', () => {
@@ -212,7 +215,7 @@ describe('SourceCard', () => {
       const exportButton = screen.getByLabelText(/export recipes/i);
       fireEvent.click(exportButton);
       
-      expect(onExport).toHaveBeenCalledWith('source-123');
+      expect(onExport).toHaveBeenCalledWith('ext-source-456');
     });
 
     it('should not show import button when onImport is not provided', () => {

@@ -30,6 +30,10 @@ interface SourceCardProps {
  * 
  * Shows source information including name, type, and sync status.
  * Provides actions for syncing, deleting, reconnecting, importing, and exporting.
+ *
+ * All action callbacks receive the source's external ID (source.sourceId),
+ * which is what the backend routes address sources by — not the mapping's
+ * own ID (source.id, used only as the React key).
  */
 export function SourceCard({ 
   source, 
@@ -102,7 +106,7 @@ export function SourceCard({
           <Tooltip title="Delete this source">
             <IconButton 
               aria-label="delete source" 
-              onClick={() => onDelete(source.id)}
+              onClick={() => onDelete(source.sourceId)}
             >
               <DeleteIcon color="error" />
             </IconButton>
@@ -142,7 +146,7 @@ export function SourceCard({
           <Tooltip title="Import recipes from this source">
             <IconButton 
               aria-label="import recipes" 
-              onClick={() => onImport(source.id)}
+              onClick={() => onImport(source.sourceId)}
               disabled={source.syncStatus === 'syncing'}
             >
               <CloudDownloadIcon />
@@ -153,7 +157,7 @@ export function SourceCard({
           <Tooltip title="Export recipes to this source">
             <IconButton 
               aria-label="export recipes" 
-              onClick={() => onExport(source.id)}
+              onClick={() => onExport(source.sourceId)}
               disabled={source.syncStatus === 'syncing'}
             >
               <CloudUploadIcon />
@@ -163,7 +167,7 @@ export function SourceCard({
         <Tooltip title="Sync now">
           <IconButton 
             aria-label="sync" 
-            onClick={() => onSync(source.id)}
+            onClick={() => onSync(source.sourceId)}
             disabled={source.syncStatus === 'syncing'}
           >
             <SyncIcon />
@@ -173,7 +177,7 @@ export function SourceCard({
           <Tooltip title="Reconnect">
             <IconButton 
               aria-label="reconnect" 
-              onClick={() => onConnect(source.id)}
+              onClick={() => onConnect(source.sourceId)}
             >
               <CloudIcon />
             </IconButton>
