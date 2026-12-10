@@ -267,11 +267,52 @@ export function AccountSourcesPage() {
               About Sources
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              Connect external sources like Google Drive or Local Files to import and export your recipes.
-              Each source is associated with your account and can be managed independently.
+              Each source is a private connection between your account and an external recipe
+              store &mdash; Google Drive (cloud) or local files on the server. Connecting a source
+              is the first step: it links your account to a store so recipes can flow in and out.
+              Sources are managed per-account: you only see and control your own, and each one
+              is independent.
             </Typography>
-            
+
             <Typography variant="subtitle2" gutterBottom sx={{ mt: 1 }}>
+              What the actions mean here:
+            </Typography>
+
+            <Typography variant="body2" component="div" sx={{ mb: 1 }}>
+              <strong>Ingress / Import</strong> &mdash; recipes flow <em>into</em> the app from a
+              connected source, filling your private library with the store&rsquo;s recipes
+              (a download). Use the Import button on a source card. The recipes are copied, not
+              moved: the source is left unchanged.
+            </Typography>
+
+            <Typography variant="body2" component="div" sx={{ mb: 1 }}>
+              <strong>Export</strong> &mdash; recipes flow <em>out</em> of the app into a connected
+              source (an upload). Only writable sources support export: Google Drive is read-only,
+              so exporting there returns an error (501). Use Local Sources for writable storage.
+            </Typography>
+
+            <Typography variant="body2" component="div" sx={{ mb: 1 }}>
+              <strong>Sync</strong> &mdash; refresh a source: re-establish the connection and fetch
+              the source&rsquo;s current recipe list. Syncing is how a source stays current; the
+              status chip on the card shows the state of the last sync.
+            </Typography>
+
+            <Typography variant="body2" color="text.secondary" component="div" sx={{ mb: 1 }}>
+              <strong>Connect a new source</strong> &mdash; use the &ldquo;Connect Source&rdquo;
+              button. For Google Drive this starts an OAuth flow in your browser (you authorize
+              the app to read your files). For Local Sources the link is created directly, no
+              sign-in required.
+            </Typography>
+
+            <Typography variant="body2" color="text.secondary" component="div" sx={{ mb: 2 }}>
+              <strong>Source types</strong>
+              <ul>
+                <li><strong>Google Drive</strong> &mdash; cloud storage connected via OAuth; read-only (import).</li>
+                <li><strong>Local Files</strong> &mdash; JSON files in a server-side directory; import and export.</li>
+              </ul>
+            </Typography>
+
+            <Typography variant="subtitle2" gutterBottom sx={{ mt: 2 }}>
               Sync Status Explanation:
             </Typography>
             
