@@ -23,13 +23,12 @@ interface SourceCardProps {
   onConnect?: (sourceId: string) => void;
   onImport?: (sourceId: string) => void;
   onExport?: (sourceId: string) => void;
-  showAccId?: boolean;
 }
 
 /**
  * SourceCard - Displays a single account source with actions
  * 
- * Shows source information including name, type, sync status, and owner account ID.
+ * Shows source information including name, type, and sync status.
  * Provides actions for syncing, deleting, reconnecting, importing, and exporting.
  */
 export function SourceCard({ 
@@ -39,14 +38,11 @@ export function SourceCard({
   onConnect,
   onImport,
   onExport,
-  showAccId = true 
 }: SourceCardProps) {
   const getSourceIcon = (type: SourceType) => {
     switch (type) {
       case 'google-drive':
         return <CloudIcon color="primary" />;
-      case 'dropbox':
-        return <CloudIcon color="info" />;
       case 'local':
         return <CloudIcon />;
       default:
@@ -100,21 +96,7 @@ export function SourceCard({
     <Card variant="outlined">
       <CardHeader
         title={source.name}
-        subheader={
-          <>
-            {source.type}
-            {showAccId && source.accountId && (
-              <>
-                <br />
-                <Chip 
-                  label={`Account: ${source.accountId}`} 
-                  size="small" 
-                  variant="outlined"
-                />
-              </>
-            )}
-          </>
-        }
+        subheader={source.type}
         avatar={getSourceIcon(source.type)}
         action={
           <Tooltip title="Delete this source">

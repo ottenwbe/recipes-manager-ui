@@ -57,27 +57,8 @@ describe('SourceCard', () => {
       expect(screen.getByText('My Google Drive')).toBeInTheDocument();
     });
 
-    it('should render accountId in Chip when showAccId is true', () => {
-      render(
-        <MemoryRouter>
-          <SourceCard source={mockSource} onSync={jest.fn()} onDelete={jest.fn()} showAccId={true} />
-        </MemoryRouter>
-      );
-      
-      // Account ID should be in a chip
-      expect(screen.getByText(/Account: acc-456/)).toBeInTheDocument();
-    });
-
-    it('should NOT render accountId when showAccId is false', () => {
-      render(
-        <MemoryRouter>
-          <SourceCard source={mockSource} onSync={jest.fn()} onDelete={jest.fn()} showAccId={false} />
-        </MemoryRouter>
-      );
-      
-      // Account ID should not appear
-      expect(screen.queryByText(/acc-456/)).not.toBeInTheDocument();
-    });
+    // Note: Account ID Chip has been removed as it's redundant in account-specific views
+    // and was causing layout issues with long UUIDs
 
     it('should render sync status - synced', () => {
       render(
@@ -362,20 +343,18 @@ describe('SourceCard', () => {
   describe('Source Type Icons', () => {
     it('should render different icons for different source types', () => {
       const googleDriveSource = createMockSource({ type: 'google-drive' as SourceType });
-      const dropboxSource = createMockSource({ type: 'dropbox' as SourceType });
       const localSource = createMockSource({ type: 'local' as SourceType });
       
       // Just verify they render without errors
       render(
         <MemoryRouter>
           <SourceCard source={googleDriveSource} onSync={jest.fn()} onDelete={jest.fn()} />
-          <SourceCard source={dropboxSource} onSync={jest.fn()} onDelete={jest.fn()} />
           <SourceCard source={localSource} onSync={jest.fn()} onDelete={jest.fn()} />
         </MemoryRouter>
       );
       
       // All should render
-      expect(screen.getAllByRole('button')).toHaveLength(6); // 2 buttons per card * 3 cards
+      expect(screen.getAllByRole('button')).toHaveLength(4); // 2 buttons per card * 2 cards
     });
   });
 });

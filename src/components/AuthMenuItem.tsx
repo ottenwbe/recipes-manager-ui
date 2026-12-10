@@ -1,6 +1,7 @@
 import React from 'react';
 import MenuItem from '@mui/material/MenuItem';
 import { useAuth } from '../context/AuthContext';
+import { redirectToLogin } from '../api/auth';
 
 /**
  * AuthMenuItem - A menu item that adapts based on authentication state
@@ -39,7 +40,7 @@ export function AuthMenuItem({
       logout();
     } else {
       // Default action: login
-      import('../api/auth').then(({ redirectToLogin }) => redirectToLogin());
+      redirectToLogin();
     }
   };
 

@@ -85,8 +85,8 @@ const mockAccountSourcesList = {
   sources: [mockAccountSource, {
     ...mockAccountSource,
     id: 'source-789',
-    name: 'My Dropbox',
-    type: 'dropbox',
+    name: 'My Local Files',
+    type: 'local',
   }],
 };
 
@@ -102,7 +102,7 @@ describe('getAccountSources', () => {
     
     expect(sources).toHaveLength(2);
     expect(sources[0].id).toBe('source-123');
-    expect(sources[1].type).toBe('dropbox');
+    expect(sources[1].type).toBe('local');
     expect(fetch).toHaveBeenCalledWith('/api/v1/accounts/me/sources', expect.any(Object));
   });
 
@@ -308,12 +308,7 @@ describe('getDefaultSourceConfig', () => {
     expect(config.syncInterval).toBe(86400);
   });
 
-  it('should return Dropbox config', () => {
-    const config = getDefaultSourceConfig('dropbox');
-    expect(config.enabled).toBe(true);
-    expect(config.autoSync).toBe(false);
-    expect(config.syncInterval).toBe(86400);
-  });
+
 
   it('should return Local config', () => {
     const config = getDefaultSourceConfig('local');

@@ -15,6 +15,7 @@ import type {
   AccID,
 } from './types';
 import type { Recipe } from '../common/types';
+import { redirectToLogin } from './auth';
 
 /**
  * Fetch with credentials for authenticated requests.
@@ -112,8 +113,6 @@ export async function getAllRecipes(): Promise<string[]> {
     
     // Handle 401/403 errors - redirect to login
     if (response.status === 401 || response.status === 403) {
-      // Import here to avoid circular dependency
-      const { redirectToLogin } = await import('./auth');
       redirectToLogin();
       return [];
     }
@@ -176,7 +175,6 @@ export async function searchRecipes(params: RecipeSearchParams): Promise<string[
     
     // Handle 401/403 errors - redirect to login
     if (response.status === 401 || response.status === 403) {
-      const { redirectToLogin } = await import('./auth');
       redirectToLogin();
       return [];
     }
@@ -205,7 +203,6 @@ export async function getRecipeById(recipeId: string, servings?: number): Promis
     
     // Handle 401/403 errors - redirect to login
     if (response.status === 401 || response.status === 403) {
-      const { redirectToLogin } = await import('./auth');
       redirectToLogin();
       throw new Error('Authentication required');
     }
@@ -264,7 +261,6 @@ export async function getRandomRecipe(): Promise<ApiRecipe> {
     
     // Handle 401/403 errors - redirect to login
     if (response.status === 401 || response.status === 403) {
-      const { redirectToLogin } = await import('./auth');
       redirectToLogin();
       throw new Error('Authentication required');
     }
