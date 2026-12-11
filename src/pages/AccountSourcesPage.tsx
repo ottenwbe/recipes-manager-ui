@@ -161,7 +161,7 @@ export function AccountSourcesPage() {
       const result = await importFromAccountSource(sourceId);
       setError(null);
       // Show success message
-      setInfo(`Imported ${result.importedCount} recipes successfully!`);
+      setInfo(`Imported ${result.imported} recipes successfully!`);
       // Refresh after import
       await fetchSources();
     } catch (err) {
@@ -176,7 +176,7 @@ export function AccountSourcesPage() {
       const result = await exportToAccountSource(sourceId, []);
       setError(null);
       // Show success message
-      setInfo(`Exported ${result.exportedCount} recipes successfully!`);
+      setInfo(`Exported ${result.exported} recipes successfully!`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to export recipes');
     }

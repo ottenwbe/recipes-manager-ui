@@ -26,12 +26,12 @@ export interface SourceConnectResponse {
 }
 
 export interface SourceImportResponse {
-  importedCount: number;
-  message?: string;
+  imported: number;
+  status?: string;
 }
 
 export interface SourceExportResponse {
-  exportedCount: number;
+  exported: number;
   message?: string;
 }
 
@@ -309,7 +309,7 @@ export async function getSyncStatus(sourceId: string): Promise<SyncStatusRespons
 
 /**
  * Import recipes from an account source.
- * PATCH /api/v1/accounts/me/sources/:id/recipes → { importedCount, message }
+ * PATCH /api/v1/accounts/me/sources/:id/recipes → { imported, status }
  * Note: Backend endpoint uses /recipes with PATCH method, not /import with POST
  * Requires authentication
  */
@@ -343,7 +343,7 @@ export async function importFromAccountSource(
 
 /**
  * Export recipes to an account source (where supported).
- * POST /api/v1/accounts/me/sources/:id/recipes → { exportedCount, message }
+ * POST /api/v1/accounts/me/sources/:id/recipes → { exported, message }
  * Note: Backend endpoint uses /recipes, not /export
  * Requires authentication
  */
