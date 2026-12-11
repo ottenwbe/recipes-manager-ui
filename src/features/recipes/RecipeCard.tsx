@@ -21,6 +21,7 @@ import { RecipeMenu } from './RecipeMenu';
 import { Ingredients } from './Ingredients';
 import { RecipeDescription } from './RecipeDescription';
 import { deleteRecipe, getRecipeById, getRecipePicture } from '../../api/recipes';
+import { useRecipeCount } from '../../context/RecipeCountContext';
 import type { Recipe, RecipeId, RecipePicture } from '../../common/types';
 
 
@@ -42,6 +43,7 @@ export function RecipeCard(props: RecipeCardProps) {
 
     const anchorRef = useRef<HTMLButtonElement | null>(null);
     const navigate = useNavigate();
+    const { refresh: refreshRecipeCount, refreshPersonal: refreshPersonalRecipeCount } = useRecipeCount();
 
     const handleOpen = () => {
         if (recipe?.id !== undefined) {
@@ -56,7 +58,12 @@ export function RecipeCard(props: RecipeCardProps) {
 
         const recipeId = String(recipe.id);
         deleteRecipe(recipeId)
-            .then(() => props.onDeleteRecipe?.(recipeId))
+            .then(() => {
+                props.onDeleteRecipe?.(recipeId);
+                // Keep the menu badge in sync (e.g. "My Recipes" personal count)
+                refreshRecipeCount();
+                refreshPersonalRecipeCount();
+            })
             .catch(err => {
                 console.error(err);
                 setLastError("Could not delete recipe. Try again later...");

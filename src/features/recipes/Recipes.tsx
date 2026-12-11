@@ -9,7 +9,6 @@ import { TextContext } from '../../common/context/TextContext';
 import { textFromContext } from '../../common/context/TextContextProvider';
 import type { RecipeId } from '../../common/types';
 import { getAllRecipes, searchRecipes, getSimilarRecipes } from '../../api/recipes';
-import { useRecipeCount } from '../../context/RecipeCountContext';
 
 class RequestedRecipes {
     search: string | null;
@@ -55,13 +54,11 @@ export function Recipes(props: RecipesProps) {
     const [recipes, setRecipes] = React.useState<RecipeId[] | null>(null);
 
     const texts = useContext(TextContext);
-    const { refresh: refreshRecipeCount, refreshPersonal: refreshPersonalRecipeCount } = useRecipeCount();
 
     const handleDeleteRecipe = (removedID: RecipeId) => {
-        // Notify both the legacy prop and the context
+        // Notify the legacy prop; the badge refresh is handled by RecipeCard
+        // itself via RecipeCountContext.
         props.onRecipesChange?.();
-        refreshRecipeCount();
-        refreshPersonalRecipeCount();
 
         if (recipes === null) {
             return;
