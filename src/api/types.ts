@@ -126,7 +126,7 @@ export type AccID = string;
 /**
  * Source types supported by the application
  */
-export type SourceType = 'google-drive' | 'dropbox' | 'local';
+export type SourceType = 'google-drive' | 'local';
 
 /**
  * Sync status for account sources
@@ -147,7 +147,10 @@ export interface SourceConfig {
  * Account-specific source from the backend
  */
 export interface AccountSource {
+  /** ID of this account-source mapping (used as React key only) */
   id: string;
+  /** External source identifier — what the backend API routes address sources by */
+  sourceId: string;
   name: string;
   type: SourceType;
   accountId: AccID;
@@ -186,10 +189,18 @@ export interface AccountSourceCreateRequest {
 }
 
 /**
- * Response for a single account source
+ * Response for a single account source (list/read operations)
  */
 export interface AccountSourceResponse {
   source: AccountSource;
+}
+
+/**
+ * Response for creating an account source
+ * Backend returns the source object directly with optional oauthUrl field
+ */
+export interface AccountSourceConnectResponse extends AccountSource {
+  oauthUrl?: string;
 }
 
 /**

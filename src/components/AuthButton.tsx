@@ -1,6 +1,7 @@
 import React from 'react';
 import Button from '@mui/material/Button';
 import { useAuth } from '../context/AuthContext';
+import { redirectToLogin } from '../api/auth';
 
 /**
  * AuthButton - A button that adapts based on authentication state
@@ -47,7 +48,7 @@ export function AuthButton({
       logout();
     } else {
       // Default action: login
-      import('../api/auth').then(({ redirectToLogin }) => redirectToLogin());
+      redirectToLogin();
     }
     event.preventDefault();
   };

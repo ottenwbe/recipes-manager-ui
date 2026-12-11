@@ -9,6 +9,7 @@ import type {
   AccountSource,
   AccountSourceListResponse,
   AccountSourceResponse,
+  AccountSourceConnectResponse,
   AccountSourceCreateRequest,
   AccountSourceUpdateRequest,
   SyncStatusResponse,
@@ -25,12 +26,12 @@ export interface SourceConnectResponse {
 }
 
 export interface SourceImportResponse {
-  importedCount: number;
-  message?: string;
+  imported: number;
+  status?: string;
 }
 
 export interface SourceExportResponse {
-  exportedCount: number;
+  exported: number;
   message?: string;
 }
 
@@ -93,12 +94,20 @@ export async function getAccountSources(): Promise<AccountSource[]> {
     if (response.status === 401 || response.status === 403) {
       throw new Error('Authentication required');
     }
-    const data = (await response.json().catch(() => null)) as AccountSourceListResponse | null;
-    if (!data || !Array.isArray(data.sources)) {
-      // Malformed or empty response body - treat as no sources instead of crashing
-      return [];
+    const data = await response.json().catch(() => null);
+    
+    // Handle both formats: bare array or { sources: [...] }
+    if (Array.isArray(data)) {
+      return data as AccountSource[];
     }
-    return data.sources;
+    
+    const listData = data as AccountSourceListResponse;
+    if (listData && Array.isArray(listData.sources)) {
+      return listData.sources;
+    }
+    
+    // Malformed response - treat as no sources instead of crashing
+    return [];
   } catch (error) {
     return handleApiError(error);
   }
@@ -127,7 +136,7 @@ export async function getAccountSource(id: string): Promise<AccountSource> {
 
 /**
  * Create a new account source.
- * POST /api/v1/accounts/me/sources → { source: AccountSource }
+ * POST /api/v1/accounts/me/sources → { AccountSource fields + oauthUrl }
  * Requires authentication
  */
 export async function createAccountSource(
@@ -148,8 +157,8 @@ export async function createAccountSource(
       const errorText = await response.text().catch(() => 'Unknown error');
       throw new Error(`Failed to create source: HTTP ${response.status}: ${errorText}`);
     }
-    const data = (await response.json()) as AccountSourceResponse;
-    return data.source;
+    const data = (await response.json()) as AccountSourceConnectResponse;
+    return data;
   } catch (error) {
     return handleApiError(error);
   }
@@ -300,7 +309,8 @@ export async function getSyncStatus(sourceId: string): Promise<SyncStatusRespons
 
 /**
  * Import recipes from an account source.
- * POST /api/v1/accounts/me/sources/:id/import → { importedCount, message }
+ * PATCH /api/v1/accounts/me/sources/:id/recipes → { imported, status }
+ * Note: Backend endpoint uses /recipes with PATCH method, not /import with POST
  * Requires authentication
  */
 export async function importFromAccountSource(
@@ -309,9 +319,9 @@ export async function importFromAccountSource(
 ): Promise<SourceImportResponse> {
   try {
     const response = await authenticatedFetch(
-      `${API_BASE_URL}/accounts/me/sources/${sourceId}/import`,
+      `${API_BASE_URL}/accounts/me/sources/${sourceId}/recipes`,
       {
-        method: 'POST',
+        method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -333,7 +343,8 @@ export async function importFromAccountSource(
 
 /**
  * Export recipes to an account source (where supported).
- * POST /api/v1/accounts/me/sources/:id/export → { exportedCount, message }
+ * POST /api/v1/accounts/me/sources/:id/recipes → { exported, message }
+ * Note: Backend endpoint uses /recipes, not /export
  * Requires authentication
  */
 export async function exportToAccountSource(
@@ -342,7 +353,7 @@ export async function exportToAccountSource(
 ): Promise<SourceExportResponse> {
   try {
     const response = await authenticatedFetch(
-      `${API_BASE_URL}/accounts/me/sources/${sourceId}/export`,
+      `${API_BASE_URL}/accounts/me/sources/${sourceId}/recipes`,
       {
         method: 'POST',
         headers: {
@@ -380,17 +391,6 @@ export function getGoogleDriveConfig(): SourceConfig {
 }
 
 /**
- * Default configuration for Dropbox sources
- */
-export function getDropboxConfig(): SourceConfig {
-  return {
-    enabled: true,
-    autoSync: false,
-    syncInterval: 86400,
-  };
-}
-
-/**
  * Default configuration for Local sources
  */
 export function getLocalConfig(): SourceConfig {
@@ -407,8 +407,6 @@ export function getDefaultSourceConfig(type: SourceType): SourceConfig {
   switch (type) {
     case 'google-drive':
       return getGoogleDriveConfig();
-    case 'dropbox':
-      return getDropboxConfig();
     case 'local':
       return getLocalConfig();
     default:
@@ -427,7 +425,6 @@ export function getDefaultSourceConfig(type: SourceType): SourceConfig {
 export async function getAvailableSources(): Promise<Record<string, { name: string; type: SourceType }>> {
   return {
     'google-drive': { name: 'Google Drive', type: 'google-drive' },
-    'dropbox': { name: 'Dropbox', type: 'dropbox' },
     'local': { name: 'Local Files', type: 'local' },
   };
 }

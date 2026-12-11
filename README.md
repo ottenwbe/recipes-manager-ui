@@ -150,6 +150,8 @@ git push origin v1.2.3
 
 ## Disclaimer
 
-I created this project for the purpose of educating myself and personal use. If you are interested in the outcome, feel free to contribute; this work is published under the MIT license.
+This project was created for educational purposes and personal use. Contributions are welcome under the MIT license.
 
-Some cleanup and maintenance has been done with the help of AI agents. For example, opencode helped to migrate to typescript, while allowing the author to learn more about this tool.
+**Project Status**: Currently in alpha state with no immediate plans for production release.
+
+**Acknowledgements**: Some cleanup and maintenance has been assisted by AI agents, including OpenCode for TypeScript migration and Mistral's Vibe for account-specific implementations (with OpenCode chaining for QA execution).

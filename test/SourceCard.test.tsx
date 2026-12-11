@@ -15,7 +15,10 @@ import type { AccountSource, SourceType, SourceSyncStatus } from '../src/api/typ
 // ============================================================================
 
 const createMockSource = (overrides: Partial<AccountSource> = {}): AccountSource => ({
-  id: 'source-123',
+  // mapping ID (React key only) — deliberately different from the external ID
+  id: 'mapping-123',
+  // external source ID — what the backend routes address sources by
+  sourceId: 'ext-source-456',
   accountId: 'acc-456',
   name: 'My Google Drive',
   type: 'google-drive' as SourceType,
@@ -57,27 +60,8 @@ describe('SourceCard', () => {
       expect(screen.getByText('My Google Drive')).toBeInTheDocument();
     });
 
-    it('should render accountId in Chip when showAccId is true', () => {
-      render(
-        <MemoryRouter>
-          <SourceCard source={mockSource} onSync={jest.fn()} onDelete={jest.fn()} showAccId={true} />
-        </MemoryRouter>
-      );
-      
-      // Account ID should be in a chip
-      expect(screen.getByText(/Account: acc-456/)).toBeInTheDocument();
-    });
-
-    it('should NOT render accountId when showAccId is false', () => {
-      render(
-        <MemoryRouter>
-          <SourceCard source={mockSource} onSync={jest.fn()} onDelete={jest.fn()} showAccId={false} />
-        </MemoryRouter>
-      );
-      
-      // Account ID should not appear
-      expect(screen.queryByText(/acc-456/)).not.toBeInTheDocument();
-    });
+    // Note: Account ID Chip has been removed as it's redundant in account-specific views
+    // and was causing layout issues with long UUIDs
 
     it('should render sync status - synced', () => {
       render(
@@ -160,7 +144,7 @@ describe('SourceCard', () => {
       const deleteButton = screen.getByLabelText(/delete source/i);
       fireEvent.click(deleteButton);
       
-      expect(onDelete).toHaveBeenCalledWith('source-123');
+      expect(onDelete).toHaveBeenCalledWith('ext-source-456');
     });
 
     it('should call onSync when sync button is clicked', () => {
@@ -175,7 +159,7 @@ describe('SourceCard', () => {
       const syncButton = screen.getByLabelText(/sync/i);
       fireEvent.click(syncButton);
       
-      expect(onSync).toHaveBeenCalledWith('source-123');
+      expect(onSync).toHaveBeenCalledWith('ext-source-456');
     });
 
     it('should call onConnect when reconnect button is clicked and needsReauth is true', () => {
@@ -191,7 +175,7 @@ describe('SourceCard', () => {
       const reconnectButton = screen.getByLabelText(/reconnect/i);
       fireEvent.click(reconnectButton);
       
-      expect(onConnect).toHaveBeenCalledWith('source-123');
+      expect(onConnect).toHaveBeenCalledWith('ext-source-456');
     });
 
     it('should not show reconnect button when needsReauth is false', () => {
@@ -216,7 +200,7 @@ describe('SourceCard', () => {
       const importButton = screen.getByLabelText(/import recipes/i);
       fireEvent.click(importButton);
       
-      expect(onImport).toHaveBeenCalledWith('source-123');
+      expect(onImport).toHaveBeenCalledWith('ext-source-456');
     });
 
     it('should call onExport when export button is clicked and onExport is provided', () => {
@@ -231,7 +215,7 @@ describe('SourceCard', () => {
       const exportButton = screen.getByLabelText(/export recipes/i);
       fireEvent.click(exportButton);
       
-      expect(onExport).toHaveBeenCalledWith('source-123');
+      expect(onExport).toHaveBeenCalledWith('ext-source-456');
     });
 
     it('should not show import button when onImport is not provided', () => {
@@ -362,20 +346,18 @@ describe('SourceCard', () => {
   describe('Source Type Icons', () => {
     it('should render different icons for different source types', () => {
       const googleDriveSource = createMockSource({ type: 'google-drive' as SourceType });
-      const dropboxSource = createMockSource({ type: 'dropbox' as SourceType });
       const localSource = createMockSource({ type: 'local' as SourceType });
       
       // Just verify they render without errors
       render(
         <MemoryRouter>
           <SourceCard source={googleDriveSource} onSync={jest.fn()} onDelete={jest.fn()} />
-          <SourceCard source={dropboxSource} onSync={jest.fn()} onDelete={jest.fn()} />
           <SourceCard source={localSource} onSync={jest.fn()} onDelete={jest.fn()} />
         </MemoryRouter>
       );
       
       // All should render
-      expect(screen.getAllByRole('button')).toHaveLength(6); // 2 buttons per card * 3 cards
+      expect(screen.getAllByRole('button')).toHaveLength(4); // 2 buttons per card * 2 cards
     });
   });
 });

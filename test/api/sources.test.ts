@@ -70,6 +70,7 @@ afterEach(() => {
 
 const mockAccountSource: AccountSource = {
   id: 'source-123',
+  sourceId: 'ext-source-123',
   name: 'My Google Drive',
   type: 'google-drive',
   accountId: 'acc-456',
@@ -85,8 +86,9 @@ const mockAccountSourcesList = {
   sources: [mockAccountSource, {
     ...mockAccountSource,
     id: 'source-789',
-    name: 'My Dropbox',
-    type: 'dropbox',
+    sourceId: 'ext-source-789',
+    name: 'My Local Files',
+    type: 'local',
   }],
 };
 
@@ -102,7 +104,7 @@ describe('getAccountSources', () => {
     
     expect(sources).toHaveLength(2);
     expect(sources[0].id).toBe('source-123');
-    expect(sources[1].type).toBe('dropbox');
+    expect(sources[1].type).toBe('local');
     expect(fetch).toHaveBeenCalledWith('/api/v1/accounts/me/sources', expect.any(Object));
   });
 
@@ -161,7 +163,8 @@ describe('createAccountSource', () => {
       name: 'New Source',
     };
     
-    mockAuthenticatedFetch(jsonResponse({ source: { ...mockAccountSource, name: 'New Source' } }));
+    // Backend returns a flattened AccountSource (+ optional oauthUrl), no envelope
+    mockAuthenticatedFetch(jsonResponse({ ...mockAccountSource, name: 'New Source' }));
     
     const source = await createAccountSource(request);
     
@@ -274,28 +277,30 @@ describe('updateAccountSource', () => {
 
 describe('importFromAccountSource', () => {
   it('should import recipes from an account source', async () => {
-    mockAuthenticatedFetch(jsonResponse({ importedCount: 5, message: 'Imported 5 recipes' }));
-    
+    mockAuthenticatedFetch(jsonResponse({ imported: 5, status: 'completed' }));
+
     const result = await importFromAccountSource('source-123', { force: true });
-    
-    expect(result.importedCount).toBe(5);
-    expect(fetch).toHaveBeenCalledWith('/api/v1/accounts/me/sources/source-123/import', expect.objectContaining({
-      method: 'POST',
+
+    expect(result.imported).toBe(5);
+    expect(fetch).toHaveBeenCalledWith('/api/v1/accounts/me/sources/source-123/recipes', expect.objectContaining({
+      method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ force: true }),
     }));
   });
 });
 
 describe('exportToAccountSource', () => {
   it('should export recipes to an account source', async () => {
-    mockAuthenticatedFetch(jsonResponse({ exportedCount: 3, message: 'Exported 3 recipes' }));
-    
+    mockAuthenticatedFetch(jsonResponse({ exported: 3, message: 'Exported 3 recipes' }));
+
     const result = await exportToAccountSource('source-123', ['recipe-1', 'recipe-2', 'recipe-3']);
-    
-    expect(result.exportedCount).toBe(3);
-    expect(fetch).toHaveBeenCalledWith('/api/v1/accounts/me/sources/source-123/export', expect.objectContaining({
+
+    expect(result.exported).toBe(3);
+    expect(fetch).toHaveBeenCalledWith('/api/v1/accounts/me/sources/source-123/recipes', expect.objectContaining({
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ recipeIds: ['recipe-1', 'recipe-2', 'recipe-3'] }),
     }));
   });
 });
@@ -308,12 +313,7 @@ describe('getDefaultSourceConfig', () => {
     expect(config.syncInterval).toBe(86400);
   });
 
-  it('should return Dropbox config', () => {
-    const config = getDefaultSourceConfig('dropbox');
-    expect(config.enabled).toBe(true);
-    expect(config.autoSync).toBe(false);
-    expect(config.syncInterval).toBe(86400);
-  });
+
 
   it('should return Local config', () => {
     const config = getDefaultSourceConfig('local');
