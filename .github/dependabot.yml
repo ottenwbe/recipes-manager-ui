@@ -8,9 +8,11 @@ updates:
     open-pull-requests-limit: 10
     labels:
       - "dependencies"
-    # Supply-chain guard: only accept dependency versions published at least
-    # 4 days ago for direct dependencies. Review PRs accordingly and pin
-    # fresher direct deps to the newest >=4-day-old version (see AGENTS.md).
+    # Supply-chain guard (4-day rule, see AGENTS.md): only consider versions
+    # published at least 4 days ago. Security updates bypass the cooldown and
+    # open immediately — review those manually against the rule.
+    cooldown:
+      default-days: 4
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -19,3 +21,5 @@ updates:
     open-pull-requests-limit: 10
     labels:
       - "dependencies"
+    cooldown:
+      default-days: 4
