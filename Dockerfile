@@ -23,7 +23,7 @@ RUN npm run build
 
 # Stage 2: Serve with Nginx
 # To update: docker pull nginx:1.31.10-alpine && docker inspect --format='{{index .RepoDigests 0}}' nginx:1.31.10-alpine
-FROM docker.io/nginx:1.31.10-alpine@sha256:54845972134f849c623fe5cfbedee7e1d35a5708c84a4f36bf9471a9b7aa673d
+FROM docker.io/nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
 
 # Re-declare ARG for this stage
 ARG APP_VERSION="unknown"
