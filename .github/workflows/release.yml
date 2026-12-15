@@ -41,7 +41,7 @@ jobs:
       # build changelog and release
       - name: Build Changelog
         id: github_release
-        uses: mikepenz/release-changelog-builder-action@v6.5.0
+        uses: mikepenz/release-changelog-builder-action@v6.6.0
         with:
           configuration: ".github/config/release-config.yml"
         env:

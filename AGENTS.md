@@ -67,7 +67,7 @@ test/
 
 Docker builds are **amd64-only** (native to the runner) — no QEMU, no buildx multi-arch, no arm64 (`scripts/docker.sh` has no `--multi` anymore).
 
-Pinned action versions (verify publish date ≥ 4 days before bumping): `actions/checkout@v7.0.1`, `actions/setup-node@v7.1.0`, `docker/login-action@v4.8.0`, `mikepenz/release-changelog-builder-action@v6.5.0`, `actions/create-release@v1.1.4`.
+Pinned action versions (verify publish date ≥ 4 days before bumping): `actions/checkout@v7.0.1`, `actions/setup-node@v7.2.0`, `docker/login-action@v4.8.0`, `mikepenz/release-changelog-builder-action@v6.6.0`, `actions/create-release@v1.1.4`.
 
 `.github/dependabot.yml` opens weekly npm + github-actions update PRs.
 
