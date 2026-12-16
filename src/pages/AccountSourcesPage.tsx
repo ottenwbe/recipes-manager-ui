@@ -6,10 +6,6 @@ import {
   Button,
   CircularProgress,
   Alert,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
 } from '@mui/material';
 import { Add as AddIcon } from '@mui/icons-material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -29,6 +25,7 @@ import {
 } from '../api/sources';
 import { SourceCard } from '../features/sources/SourceCard';
 import { ConnectSourceDialog } from '../features/sources/ConnectSourceDialog';
+import { DeleteSourceDialog } from '../features/sources/DeleteSourceDialog';
 import type { AccountSource, SourceType } from '../api/types';
 
 /**
@@ -53,7 +50,7 @@ export function AccountSourcesPage() {
   
   // Dialog state for delete confirmation
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [sourceToDelete, setSourceToDelete] = useState<string | null>(null);
+  const [sourceToDelete, setSourceToDelete] = useState<AccountSource | null>(null);
 
   const fetchSources = useCallback(async () => {
     if (!isAuthenticated()) {
@@ -89,7 +86,7 @@ export function AccountSourcesPage() {
   };
 
   const handleDeleteClick = (sourceId: string) => {
-    setSourceToDelete(sourceId);
+    setSourceToDelete(sources.find((source) => source.sourceId === sourceId) ?? null);
     setDeleteDialogOpen(true);
   };
 
@@ -97,9 +94,9 @@ export function AccountSourcesPage() {
     if (!sourceToDelete) return;
 
     try {
-      setDeletingId(sourceToDelete);
+      setDeletingId(sourceToDelete.sourceId);
       setDeleteDialogOpen(false);
-      await deleteAccountSource(sourceToDelete);
+      await deleteAccountSource(sourceToDelete.sourceId);
       await fetchSources();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to disconnect source');
@@ -307,8 +304,8 @@ export function AccountSourcesPage() {
             <Typography variant="body2" color="text.secondary" component="div" sx={{ mb: 2 }}>
               <strong>Source types</strong>
               <ul>
-                <li><strong>Google Drive</strong> &mdash; cloud storage connected via OAuth; read-only (import).</li>
-                <li><strong>Local Files</strong> &mdash; JSON files in a server-side directory; import and export.</li>
+                <li><strong>Google Drive</strong> &mdash; cloud storage connected via OAuth; read-only (import). Disconnecting only drops the connection.</li>
+                <li><strong>Local Files</strong> &mdash; JSON files in a server-side directory; import and export. Deleting a local source permanently deletes its server-side folder and its contents.</li>
               </ul>
             </Typography>
 
@@ -347,28 +344,13 @@ export function AccountSourcesPage() {
       />
 
       {/* Delete Confirmation Dialog */}
-      <Dialog open={deleteDialogOpen} onClose={handleDeleteCancel}>
-        <DialogTitle>Disconnect Source</DialogTitle>
-        <DialogContent>
-          <Typography>
-            Are you sure you want to disconnect this source? You will need to re-authenticate
-            to connect it again in the future.
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleDeleteCancel} disabled={deletingId !== null}>
-            Cancel
-          </Button>
-          <Button
-            onClick={handleDeleteConfirm}
-            color="error"
-            disabled={deletingId !== null}
-            variant="contained"
-          >
-            {deletingId ? 'Disconnecting...' : 'Disconnect'}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <DeleteSourceDialog
+        open={deleteDialogOpen}
+        source={sourceToDelete}
+        loading={deletingId !== null}
+        onConfirm={handleDeleteConfirm}
+        onClose={handleDeleteCancel}
+      />
     </Box>
   );
 }
