@@ -9,6 +9,8 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { DeleteSourceDialog } from '../src/features/sources/DeleteSourceDialog';
+import { TextContext } from '../src/common/context/TextContext';
+import strings from '@public/strings.json';
 import type { AccountSource, SourceType, SourceSyncStatus } from '../src/api/types';
 
 // ============================================================================
@@ -174,6 +176,31 @@ describe('DeleteSourceDialog', () => {
 
       expect(screen.getByLabelText(/type 'DELETE' to confirm/i)).toHaveValue('');
       expect(screen.getByRole('button', { name: /delete source/i })).toBeDisabled();
+    });
+  });
+
+  describe('translation support', () => {
+    it('renders strings from an overridden TextContext', () => {
+      render(
+        <TextContext.Provider
+          value={{
+            ...strings,
+            deleteSourceTitleLocal: 'Lokale Quelle löschen',
+            deleteSourceWarning: 'Der Ordner von „{name}“ wird endgültig gelöscht.',
+          }}
+        >
+          <DeleteSourceDialog
+            open={true}
+            source={createMockSource()}
+            loading={false}
+            onConfirm={jest.fn()}
+            onClose={jest.fn()}
+          />
+        </TextContext.Provider>
+      );
+
+      expect(screen.getByText('Lokale Quelle löschen')).toBeInTheDocument();
+      expect(screen.getByText('Der Ordner von „My Sources“ wird endgültig gelöscht.')).toBeInTheDocument();
     });
   });
 });

@@ -8,5 +8,15 @@
     "recipeFormTitle" : "Title",
     "signupAd": "Manage your Recipes and Share them!",
     "signupKeyCloak": "Sign Up with KeyCloak",
-    "loginKeyCloak": "Login with KeyCloak"
+    "loginKeyCloak": "Login with KeyCloak",
+    "deleteSourceTitleLocal": "Delete Local Source",
+    "deleteSourceTitleDrive": "Disconnect Source",
+    "deleteSourceWarning": "Deleting \"{name}\" will permanently delete its folder on the server, including all exported recipe files. This action cannot be undone.",
+    "deleteSourceHint": "Recipes already imported into your library are kept. Type DELETE to confirm.",
+    "deleteSourceConfirmationLabel": "Type 'DELETE' to confirm",
+    "deleteSourceCancel": "Cancel",
+    "deleteSourceActionDelete": "Delete Source",
+    "deleteSourceActionDisconnect": "Disconnect",
+    "deleteSourceActionInProgress": "Deleting...",
+    "disconnectSourceQuestion": "Are you sure you want to disconnect this source? You will need to re-authenticate to connect it again in the future."
  }
