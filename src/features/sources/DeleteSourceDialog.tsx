@@ -50,35 +50,15 @@ export function DeleteSourceDialog({ source, open, loading, onConfirm, onClose }
 
   return (
     <Dialog open={open} onClose={loading ? undefined : onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>
-        {isLocal ? 'Delete Local Source' : 'Disconnect Source'}
-      </DialogTitle>
+      <DialogTitle>{isLocal ? 'Delete Local Source' : 'Disconnect Source'}</DialogTitle>
       <DialogContent>
         {isLocal ? (
-          <>
-            <Typography
-              sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mb: 2 }}
-              data-testid="local-delete-warning"
-            >
-              <WarningIcon color="warning" />
-              <span>
-                Deleting &ldquo;{source.name}&rdquo; will <strong>permanently delete its folder on
-                the server</strong>, including all exported recipe files. This action cannot be
-                undone.
-              </span>
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              Recipes already imported into your library are kept. Type DELETE to confirm.
-            </Typography>
-            <TextField
-              label="Type 'DELETE' to confirm"
-              value={confirmationText}
-              onChange={(e) => setConfirmationText(e.target.value)}
-              fullWidth
-              autoFocus
-              disabled={loading}
-            />
-          </>
+          <LocalSourceDeleteBody
+            name={source.name}
+            confirmationText={confirmationText}
+            onConfirmationTextChange={setConfirmationText}
+            disabled={loading}
+          />
         ) : (
           <Typography>
             Are you sure you want to disconnect this source? You will need to re-authenticate
@@ -90,16 +70,51 @@ export function DeleteSourceDialog({ source, open, loading, onConfirm, onClose }
         <Button onClick={onClose} disabled={loading}>
           Cancel
         </Button>
-        <Button
-          onClick={onConfirm}
-          color="error"
-          variant="contained"
-          disabled={confirmDisabled}
-        >
+        <Button onClick={onConfirm} color="error" variant="contained" disabled={confirmDisabled}>
           {loading ? 'Deleting...' : isLocal ? 'Delete Source' : 'Disconnect'}
         </Button>
       </DialogActions>
     </Dialog>
+  );
+}
+
+interface LocalSourceDeleteBodyProps {
+  name: string;
+  confirmationText: string;
+  onConfirmationTextChange: (value: string) => void;
+  disabled: boolean;
+}
+
+/**
+ * LocalSourceDeleteBody - the destructive warning and type-to-confirm input
+ * shown when deleting a local source. Private to DeleteSourceDialog.
+ */
+function LocalSourceDeleteBody({ name, confirmationText, onConfirmationTextChange, disabled }: LocalSourceDeleteBodyProps) {
+  return (
+    <>
+      <Typography
+        data-testid="local-delete-warning"
+        sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mb: 2 }}
+      >
+        <WarningIcon color="warning" />
+        <span>
+          Deleting &ldquo;{name}&rdquo; will <strong>permanently delete its folder on
+          the server</strong>, including all exported recipe files. This action cannot be
+          undone.
+        </span>
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        Recipes already imported into your library are kept. Type DELETE to confirm.
+      </Typography>
+      <TextField
+        label="Type 'DELETE' to confirm"
+        value={confirmationText}
+        onChange={(e) => onConfirmationTextChange(e.target.value)}
+        fullWidth
+        autoFocus
+        disabled={disabled}
+      />
+    </>
   );
 }
 
