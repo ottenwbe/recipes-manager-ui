@@ -105,14 +105,35 @@ describe('SourceCard', () => {
       expect(screen.getByText('Unknown')).toBeInTheDocument();
     });
 
-    it('should render last sync date', () => {
+    it('should render the last operation date as a bare date chip', () => {
       render(
         <MemoryRouter>
           <SourceCard source={mockSource} onDelete={jest.fn()} />
         </MemoryRouter>
       );
-      
-      expect(screen.getByText(/Last synced:/i)).toBeInTheDocument();
+
+      expect(screen.queryByText(/Last synced:/i)).not.toBeInTheDocument();
+      expect(screen.getByText(new Date('2024-01-01T00:00:00Z').toLocaleString())).toBeInTheDocument();
+    });
+
+    it('should show the last sync operation (import/export) on the first chip', () => {
+      const importSource = createMockSource({ lastSyncOperation: 'import' });
+      const exportSource = createMockSource({ lastSyncOperation: 'export' });
+
+      const { unmount } = render(
+        <MemoryRouter>
+          <SourceCard source={importSource} onDelete={jest.fn()} />
+        </MemoryRouter>
+      );
+      expect(screen.getByText('Import')).toBeInTheDocument();
+      unmount();
+
+      render(
+        <MemoryRouter>
+          <SourceCard source={exportSource} onDelete={jest.fn()} />
+        </MemoryRouter>
+      );
+      expect(screen.getByText('Export')).toBeInTheDocument();
     });
 
     it('should render source type as subheader', () => {

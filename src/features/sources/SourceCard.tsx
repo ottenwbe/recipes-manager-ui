@@ -66,6 +66,17 @@ export function SourceCard({
     }
   };
 
+  const getOperationLabel = (op?: 'import' | 'export'): string => {
+    switch (op) {
+      case 'import':
+        return 'Import';
+      case 'export':
+        return 'Export';
+      default:
+        return '';
+    }
+  };
+
   const getStatusText = (status: SourceSyncStatus) => {
     switch (status) {
       case 'synced':
@@ -115,14 +126,14 @@ export function SourceCard({
       <CardContent>
         <Chip
           icon={getStatusIcon(source.syncStatus)}
-          label={getStatusText(source.syncStatus)}
+          label={getOperationLabel(source.lastSyncOperation) || getStatusText(source.syncStatus)}
           color={getStatusColor(source.syncStatus)}
           size="small"
           variant="outlined"
         />
         {source.lastSyncedAt && (
           <Chip
-            label={`Last synced: ${new Date(source.lastSyncedAt).toLocaleString()}`}
+            label={new Date(source.lastSyncedAt).toLocaleString()}
             size="small"
             variant="outlined"
             sx={{ mt: 1, ml: 1 }}
