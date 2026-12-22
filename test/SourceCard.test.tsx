@@ -53,7 +53,7 @@ describe('SourceCard', () => {
     it('should render source name', () => {
       render(
         <MemoryRouter>
-          <SourceCard source={mockSource} onSync={jest.fn()} onDelete={jest.fn()} />
+          <SourceCard source={mockSource} onDelete={jest.fn()} />
         </MemoryRouter>
       );
       
@@ -66,7 +66,7 @@ describe('SourceCard', () => {
     it('should render sync status - synced', () => {
       render(
         <MemoryRouter>
-          <SourceCard source={mockSource} onSync={jest.fn()} onDelete={jest.fn()} />
+          <SourceCard source={mockSource} onDelete={jest.fn()} />
         </MemoryRouter>
       );
       
@@ -76,7 +76,7 @@ describe('SourceCard', () => {
     it('should render sync status - syncing', () => {
       render(
         <MemoryRouter>
-          <SourceCard source={mockSourceSyncing} onSync={jest.fn()} onDelete={jest.fn()} />
+          <SourceCard source={mockSourceSyncing} onDelete={jest.fn()} />
         </MemoryRouter>
       );
       
@@ -86,7 +86,7 @@ describe('SourceCard', () => {
     it('should render sync status - error', () => {
       render(
         <MemoryRouter>
-          <SourceCard source={mockSourceError} onSync={jest.fn()} onDelete={jest.fn()} />
+          <SourceCard source={mockSourceError} onDelete={jest.fn()} />
         </MemoryRouter>
       );
       
@@ -98,7 +98,7 @@ describe('SourceCard', () => {
       
       render(
         <MemoryRouter>
-          <SourceCard source={mockSourceUnknown} onSync={jest.fn()} onDelete={jest.fn()} />
+          <SourceCard source={mockSourceUnknown} onDelete={jest.fn()} />
         </MemoryRouter>
       );
       
@@ -108,7 +108,7 @@ describe('SourceCard', () => {
     it('should render last sync date', () => {
       render(
         <MemoryRouter>
-          <SourceCard source={mockSource} onSync={jest.fn()} onDelete={jest.fn()} />
+          <SourceCard source={mockSource} onDelete={jest.fn()} />
         </MemoryRouter>
       );
       
@@ -118,7 +118,7 @@ describe('SourceCard', () => {
     it('should render source type as subheader', () => {
       render(
         <MemoryRouter>
-          <SourceCard source={mockSource} onSync={jest.fn()} onDelete={jest.fn()} />
+          <SourceCard source={mockSource} onDelete={jest.fn()} />
         </MemoryRouter>
       );
       
@@ -137,7 +137,7 @@ describe('SourceCard', () => {
       
       render(
         <MemoryRouter>
-          <SourceCard source={mockSource} onSync={jest.fn()} onDelete={onDelete} />
+          <SourceCard source={mockSource} onDelete={onDelete} />
         </MemoryRouter>
       );
       
@@ -147,28 +147,13 @@ describe('SourceCard', () => {
       expect(onDelete).toHaveBeenCalledWith('ext-source-456');
     });
 
-    it('should call onSync when sync button is clicked', () => {
-      const onSync = jest.fn();
-      
-      render(
-        <MemoryRouter>
-          <SourceCard source={mockSource} onSync={onSync} onDelete={jest.fn()} />
-        </MemoryRouter>
-      );
-      
-      const syncButton = screen.getByLabelText(/sync/i);
-      fireEvent.click(syncButton);
-      
-      expect(onSync).toHaveBeenCalledWith('ext-source-456');
-    });
-
     it('should call onConnect when reconnect button is clicked and needsReauth is true', () => {
       const onConnect = jest.fn();
       const sourceNeedsReauth = createMockSource({ needsReauth: true });
       
       render(
         <MemoryRouter>
-          <SourceCard source={sourceNeedsReauth} onSync={jest.fn()} onDelete={jest.fn()} onConnect={onConnect} />
+          <SourceCard source={sourceNeedsReauth} onDelete={jest.fn()} onConnect={onConnect} />
         </MemoryRouter>
       );
       
@@ -181,7 +166,7 @@ describe('SourceCard', () => {
     it('should not show reconnect button when needsReauth is false', () => {
       render(
         <MemoryRouter>
-          <SourceCard source={mockSource} onSync={jest.fn()} onDelete={jest.fn()} onConnect={jest.fn()} />
+          <SourceCard source={mockSource} onDelete={jest.fn()} onConnect={jest.fn()} />
         </MemoryRouter>
       );
       
@@ -193,7 +178,7 @@ describe('SourceCard', () => {
       
       render(
         <MemoryRouter>
-          <SourceCard source={mockSource} onSync={jest.fn()} onDelete={jest.fn()} onImport={onImport} />
+          <SourceCard source={mockSource} onDelete={jest.fn()} onImport={onImport} />
         </MemoryRouter>
       );
       
@@ -208,7 +193,7 @@ describe('SourceCard', () => {
       
       render(
         <MemoryRouter>
-          <SourceCard source={mockSource} onSync={jest.fn()} onDelete={jest.fn()} onExport={onExport} />
+          <SourceCard source={mockSource} onDelete={jest.fn()} onExport={onExport} />
         </MemoryRouter>
       );
       
@@ -221,7 +206,7 @@ describe('SourceCard', () => {
     it('should not show import button when onImport is not provided', () => {
       render(
         <MemoryRouter>
-          <SourceCard source={mockSource} onSync={jest.fn()} onDelete={jest.fn()} />
+          <SourceCard source={mockSource} onDelete={jest.fn()} />
         </MemoryRouter>
       );
       
@@ -231,7 +216,7 @@ describe('SourceCard', () => {
     it('should not show export button when onExport is not provided', () => {
       render(
         <MemoryRouter>
-          <SourceCard source={mockSource} onSync={jest.fn()} onDelete={jest.fn()} />
+          <SourceCard source={mockSource} onDelete={jest.fn()} />
         </MemoryRouter>
       );
       
@@ -243,7 +228,7 @@ describe('SourceCard', () => {
       
       render(
         <MemoryRouter>
-          <SourceCard source={mockSourceSyncing} onSync={jest.fn()} onDelete={jest.fn()} onImport={onImport} />
+          <SourceCard source={mockSourceSyncing} onDelete={jest.fn()} onImport={onImport} />
         </MemoryRouter>
       );
       
@@ -256,7 +241,7 @@ describe('SourceCard', () => {
       
       render(
         <MemoryRouter>
-          <SourceCard source={mockSourceSyncing} onSync={jest.fn()} onDelete={jest.fn()} onExport={onExport} />
+          <SourceCard source={mockSourceSyncing} onDelete={jest.fn()} onExport={onExport} />
         </MemoryRouter>
       );
       
@@ -270,21 +255,10 @@ describe('SourceCard', () => {
   // ============================================================================
 
   describe('Disabled State', () => {
-    it('should disable sync button when syncing', () => {
-      render(
-        <MemoryRouter>
-          <SourceCard source={mockSourceSyncing} onSync={jest.fn()} onDelete={jest.fn()} />
-        </MemoryRouter>
-      );
-      
-      const syncButton = screen.getByLabelText(/sync/i);
-      expect(syncButton).toBeDisabled();
-    });
-
     it('should not disable delete button when syncing', () => {
       render(
         <MemoryRouter>
-          <SourceCard source={mockSourceSyncing} onSync={jest.fn()} onDelete={jest.fn()} />
+          <SourceCard source={mockSourceSyncing} onDelete={jest.fn()} />
         </MemoryRouter>
       );
       
@@ -301,7 +275,7 @@ describe('SourceCard', () => {
     it('should show enabled status when config.enabled is true', () => {
       render(
         <MemoryRouter>
-          <SourceCard source={mockSource} onSync={jest.fn()} onDelete={jest.fn()} />
+          <SourceCard source={mockSource} onDelete={jest.fn()} />
         </MemoryRouter>
       );
       
@@ -315,7 +289,7 @@ describe('SourceCard', () => {
       
       render(
         <MemoryRouter>
-          <SourceCard source={sourceDisabled} onSync={jest.fn()} onDelete={jest.fn()} />
+          <SourceCard source={sourceDisabled} onDelete={jest.fn()} />
         </MemoryRouter>
       );
       
@@ -330,7 +304,7 @@ describe('SourceCard', () => {
       
       render(
         <MemoryRouter>
-          <SourceCard source={sourceNoConfig} onSync={jest.fn()} onDelete={jest.fn()} />
+          <SourceCard source={sourceNoConfig} onDelete={jest.fn()} />
         </MemoryRouter>
       );
       
@@ -351,13 +325,13 @@ describe('SourceCard', () => {
       // Just verify they render without errors
       render(
         <MemoryRouter>
-          <SourceCard source={googleDriveSource} onSync={jest.fn()} onDelete={jest.fn()} />
-          <SourceCard source={localSource} onSync={jest.fn()} onDelete={jest.fn()} />
+          <SourceCard source={googleDriveSource} onDelete={jest.fn()} />
+          <SourceCard source={localSource} onDelete={jest.fn()} />
         </MemoryRouter>
       );
       
       // All should render
-      expect(screen.getAllByRole('button')).toHaveLength(4); // 2 buttons per card * 2 cards
+      expect(screen.getAllByRole('button')).toHaveLength(2); // 1 button per card (delete) * 2 cards
     });
   });
 });

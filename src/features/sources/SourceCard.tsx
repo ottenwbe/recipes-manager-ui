@@ -18,7 +18,6 @@ import { AccountSource, SourceType, SourceSyncStatus } from '../../api/types';
 
 interface SourceCardProps {
   source: AccountSource;
-  onSync: (sourceId: string) => void;
   onDelete: (sourceId: string) => void;
   onConnect?: (sourceId: string) => void;
   onImport?: (sourceId: string) => void;
@@ -29,16 +28,15 @@ interface SourceCardProps {
  * SourceCard - Displays a single account source with actions
  * 
  * Shows source information including name, type, and sync status.
- * Provides actions for syncing, deleting, reconnecting, importing, and exporting.
+ * Provides actions for deleting, reconnecting, importing, and exporting.
  *
  * All action callbacks receive the source's external ID (source.sourceId),
  * which is what the backend routes address sources by — not the mapping's
  * own ID (source.id, used only as the React key).
  */
-export function SourceCard({ 
-  source, 
-  onSync, 
-  onDelete, 
+export function SourceCard({
+  source,
+  onDelete,
   onConnect,
   onImport,
   onExport,
@@ -164,15 +162,6 @@ export function SourceCard({
             </IconButton>
           </Tooltip>
         )}
-        <Tooltip title="Sync now">
-          <IconButton 
-            aria-label="sync" 
-            onClick={() => onSync(source.sourceId)}
-            disabled={source.syncStatus === 'syncing'}
-          >
-            <SyncIcon />
-          </IconButton>
-        </Tooltip>
         {onConnect && source.needsReauth && (
           <Tooltip title="Reconnect">
             <IconButton 
