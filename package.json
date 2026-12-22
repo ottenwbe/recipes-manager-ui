@@ -71,6 +71,8 @@
   },
   "overrides": {
     "glob": "$glob",
-    "minimatch": "$minimatch"
+    "minimatch": "$minimatch",
+    "jsdom": "^28.1.0",
+    "@types/jsdom": "^28.0.3"
   }
 }
