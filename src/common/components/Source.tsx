@@ -5,7 +5,7 @@ import CardContent from '@mui/material/CardContent';
 import CircularProgress from '@mui/material/CircularProgress';
 import Chip from '@mui/material/Chip';
 import React from 'react';
-import { connectSource, syncSource } from '../../api/sources';
+import { connectSource, importFromAccountSource } from '../../api/sources';
 import type { RecipeSource } from '../types';
 
 interface SourceProps {
@@ -25,9 +25,10 @@ export function Source(props: SourceProps): React.JSX.Element {
             .catch((err) => console.error(err));
     };
 
-    const onSyncClick = (): void => {
+    const onImportClick = (): void => {
         setLoading(true);
-        syncSource(String(props.source.id))
+        importFromAccountSource(String(props.source.id))
+            .then((result) => console.log(`Imported ${result.imported} recipes`))
             .catch((err) => console.error(err))
             .finally(() => setLoading(false));
     };
@@ -51,7 +52,7 @@ export function Source(props: SourceProps): React.JSX.Element {
                     />
                 )}
                 <Button variant="contained" disabled={loading} color="primary" onClick={onConnectClick}>Connect</Button>
-                <Button variant="contained" disabled={!props.source.connected || loading} onClick={onSyncClick} color="primary">Import</Button>
+                <Button variant="contained" disabled={!props.source.connected || loading} onClick={onImportClick} color="primary">Import</Button>
                 {loading && <CircularProgress size={45} />}
             </CardContent>
         </Card>

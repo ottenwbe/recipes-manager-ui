@@ -8,16 +8,14 @@ import {
   Alert,
 } from '@mui/material';
 import { Add as AddIcon } from '@mui/icons-material';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
-import SyncIcon from '@mui/icons-material/Sync';
 import WarningIcon from '@mui/icons-material/Warning';
+import CloudDownloadIcon from '@mui/icons-material/CloudDownload';
 import Chip from '@mui/material/Chip';
 import { useAuth } from '../context/AuthContext';
 import {
   getAccountSources,
   deleteAccountSource,
-  syncAccountSource,
   connectAccountSource,
   createAccountSource,
   importFromAccountSource,
@@ -34,7 +32,7 @@ import type { AccountSource, SourceType } from '../api/types';
  * This page allows users to:
  * - View their connected sources with Account ID (AccID)
  * - Connect new sources via OAuth
- * - Sync existing sources
+ * - Import/export recipes on existing sources
  * - Disconnect sources
  */
 export function AccountSourcesPage() {
@@ -74,16 +72,6 @@ export function AccountSourcesPage() {
   useEffect(() => {
     fetchSources();
   }, [fetchSources]);
-
-  const handleSync = async (sourceId: string) => {
-    try {
-      await syncAccountSource(sourceId);
-      // Refresh after sync
-      await fetchSources();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to sync source');
-    }
-  };
 
   const handleDeleteClick = (sourceId: string) => {
     setSourceToDelete(sources.find((source) => source.sourceId === sourceId) ?? null);
@@ -247,7 +235,6 @@ export function AccountSourcesPage() {
                   <SourceCard
                     key={source.id}
                     source={source}
-                    onSync={handleSync}
                     onDelete={handleDeleteClick}
                     onConnect={handleConnectExistingSource}
                     onImport={handleImport}
@@ -310,27 +297,27 @@ export function AccountSourcesPage() {
             </Typography>
 
             <Typography variant="subtitle2" gutterBottom sx={{ mt: 2 }}>
-              Sync Status Explanation:
+              What the chips on a source mean:
             </Typography>
-            
+
+            <Typography variant="body2" color="text.secondary" component="div">
+              <Chip icon={<CloudDownloadIcon fontSize="small" color="success" />} label="Import" size="small" variant="outlined" sx={{ mr: 1, mb: 1 }} />
+              <strong>First chip &mdash; last operation</strong>: shows whether the last operation was an <em>Import</em> (recipes flow into the app) or an <em>Export</em> (recipes flow out to the source). Its color shows the outcome: green = succeeded, blue = currently running, red = failed, grey = never run yet.
+            </Typography>
+
+            <Typography variant="body2" color="text.secondary" component="div">
+              <Chip label={new Date().toLocaleString()} size="small" variant="outlined" sx={{ mr: 1, mb: 1 }} />
+              <strong>Second chip &mdash; when</strong>: the date and time that last operation ran.
+            </Typography>
+
             <Typography variant="body2" color="text.secondary" component="div">
               <Chip icon={<WarningIcon fontSize="small" color="warning" />} label="Unknown" size="small" variant="outlined" sx={{ mr: 1, mb: 1 }} />
-              <strong>Unknown</strong>: Source was created but hasn't been synced yet. Click the Sync button to initialize and retrieve recipes from this source.
+              <strong>Never run</strong>: this source has no recorded operation yet. Click the Import button to retrieve recipes from this source.
             </Typography>
-            
-            <Typography variant="body2" color="text.secondary" component="div">
-              <Chip icon={<SyncIcon fontSize="small" color="primary" />} label="Syncing..." size="small" variant="outlined" sx={{ mr: 1, mb: 1 }} />
-              <strong>Syncing...</strong>: The system is currently connecting to your source and fetching recipes. Please wait for completion.
-            </Typography>
-            
-            <Typography variant="body2" color="text.secondary" component="div">
-              <Chip icon={<CheckCircleIcon fontSize="small" color="success" />} label="Synced" size="small" variant="outlined" sx={{ mr: 1, mb: 1 }} />
-              <strong>Synced</strong>: Last sync completed successfully. Your recipes are up to date with this source.
-            </Typography>
-            
+
             <Typography variant="body2" color="text.secondary" component="div">
               <Chip icon={<ErrorIcon fontSize="small" color="error" />} label="Error" size="small" variant="outlined" sx={{ mr: 1, mb: 1 }} />
-              <strong>Error</strong>: Last sync failed. Check your connection and try syncing again. For Google Drive, ensure your OAuth token is still valid.
+              <strong>Error</strong>: the last operation failed. Check your connection and try again. For Google Drive, ensure your OAuth token is still valid (use Reconnect if needed).
             </Typography>
           </Paper>
         </>

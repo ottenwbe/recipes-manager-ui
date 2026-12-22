@@ -156,6 +156,8 @@ export interface AccountSource {
   accountId: AccID;
   syncStatus: SourceSyncStatus;
   lastSyncedAt?: string; // ISO date string
+  /** Kind of the last sync operation on this source, if any */
+  lastSyncOperation?: 'import' | 'export';
   createdAt: string;
   updatedAt: string;
   config: SourceConfig;

@@ -430,14 +430,6 @@ export async function getAvailableSources(): Promise<Record<string, { name: stri
 }
 
 /**
- * Legacy: Sync a source's recipes.
- * @deprecated Use syncAccountSource() instead
- */
-export async function syncSource(sourceId: string): Promise<void> {
-  await syncAccountSource(sourceId);
-}
-
-/**
  * Legacy: Disconnect a source.
  * @deprecated Use deleteAccountSource() instead
  */
