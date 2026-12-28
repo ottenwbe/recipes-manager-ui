@@ -3,7 +3,7 @@ ARG APP_VERSION="unknown"
 
 # Stage 1: Build the Vite application
 # To update: docker pull node:26-alpine && docker inspect --format='{{index .RepoDigests 0}}' node:26-alpine
-FROM docker.io/node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS builder
+FROM docker.io/node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS builder
 
 # Create non-root user for security
 RUN addgroup -g 1001 -S nodejs && \
